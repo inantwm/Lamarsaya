@@ -2,6 +2,52 @@
 
 All notable changes to LamarSaya will be documented in this file.
 
+## [2.0.2] - 2024-01-20 - Mobile Navigation Fix
+
+### 🎯 Mobile UX Improvement
+
+#### Fixed
+- **Navigation Stuck on Mobile** 🐛→✅
+  - Tabs terpotong di layar kecil
+  - User tidak bisa akses semua tab
+  - Poor mobile experience
+
+#### Added
+- **Horizontal Scrollable Tabs**
+  - Swipe kiri/kanan untuk scroll
+  - Auto-center tab aktif saat diklik
+  - Smooth scroll animation
+  - Visual gradient hint di kanan
+
+#### Changed
+- Navigation layout dari centered ke scrollable
+- Added wrapper div untuk better control
+- Hide scrollbar untuk cleaner look
+
+#### Technical Details
+```css
+/* Mobile: Scrollable */
+.main-tabs-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Desktop: Centered */
+@media (min-width: 768px) {
+  .main-tabs-wrapper {
+    justify-content: center;
+  }
+}
+```
+
+#### Impact
+- ✅ All tabs accessible on mobile
+- ✅ Better UX dengan swipe gesture
+- ✅ Visual hint untuk scroll
+- ✅ Desktop layout unchanged
+
+---
+
 ## [2.0.1] - 2024-01-20 - CRITICAL FIX
 
 ### 🔥 Critical Bug Fix: TransactionInactiveError
