@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LamarSaya - Generator Surat Lamaran Modern</title>
+  <meta name="description"
+    content="Buat surat lamaran kerja profesional dengan mudah dan cepat menggunakan LamarSaya." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LamarSaya" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <a href="#">Lamar<span>Saya</span></a>
+      </div>
+
+      <!-- Nav Links Desktop -->
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#" class="nav-link active">&#127968; Dashboard</a></li>
+        <li><a href="https://malamaran.vercel.app/" class="nav-link" target="_blank">&#128203; Management
+            Lamaran</a></li>
+        <li><a href="https://anantwm.my.id/" class="nav-link" target="_blank">&#128100; Lihat Profile</a>
+        </li>
+      </ul>
+
+      <!-- Hamburger (mobile only) -->
+      <button class="nav-hamburger" id="navHamburger" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="nav-drawer" id="navDrawer">
+      <a href="#" class="nav-drawer-link active">&#127968; Dashboard</a>
+      <a href="https://magicsresume.vercel.app/" class="nav-drawer-link" target="_blank">&#128196; Buat CV</a>
+      <a href="https://malamaran.vercel.app/" class="nav-drawer-link" target="_blank">&#128203; Management
+        Lamaran</a>
+      <a href="https://anantwm.page.gd/index.php" class="nav-drawer-link" target="_blank">&#128100; Lihat Profile</a>
+    </div>
+  </nav>
+
+  <div class="app-container">
+    <!-- Main Navigation Tabs -->
+    <div class="main-tabs-container">
+      <button class="main-tab-btn active" data-view="surat">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        Surat Lamaran
+      </button>
+      <button class="main-tab-btn" data-view="email">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        Isi Email
+      </button>
+      <button class="main-tab-btn" data-view="settings">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+        Pengaturan
+      </button>
+    </div>
+
+    <!-- View 1: Surat Lamaran (Edit + Preview) -->
+    <div id="view-surat" class="view-wrapper active">
+      <main class="main-grid">
+        <section id="form-section" class="form-section">
+          <form id="formLamaran" class="main-form">
+            <div class="section-header">
+              <h2>Data Pribadi</h2>
+              <span id="autoSaveIndicator" class="auto-save-indicator">💾 Tersimpan otomatis</span>
+            </div>
+            <div class="input-row">
+              <label for="namaPelamar">Nama Lengkap</label>
+              <input id="namaPelamar" type="text" placeholder="Raka Pratama" required />
+            </div>
+            <div class="grid-2">
+              <div class="input-row">
+                <label for="tempatLahir">Tempat Lahir</label>
+                <input id="tempatLahir" type="text" placeholder="Bandung" required />
+              </div>
+              <div class="input-row">
+                <label for="tglLahir">Tanggal Lahir</label>
+                <input id="tglLahir" type="date" required />
+              </div>
+            </div>
+            <div class="input-row">
+              <label for="pendidikan">Pendidikan Terakhir</label>
+              <input id="pendidikan" type="text" placeholder="SMK Teknik Mesin" required />
+            </div>
+            <div class="input-row">
+              <label for="alamatPelamar">Alamat Lengkap</label>
+              <textarea id="alamatPelamar" rows="2" placeholder="Jl. Melati No. 10..." required></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="input-row">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="nama@email.com" required />
+              </div>
+              <div class="input-row">
+                <label for="telepon">WhatsApp</label>
+                <input id="telepon" type="tel" placeholder="0812..." required />
+              </div>
+            </div>
+
+            <div class="section-header mt-8">
+              <h2>Detail Perusahaan & TTD</h2>
+            </div>
+            <div class="grid-2">
+              <div class="input-row">
+                <label for="kotaSurat">Kota Surat</label>
+                <input id="kotaSurat" type="text" placeholder="Jakarta" />
+              </div>
+              <div class="input-row">
+                <label for="tanggalSurat">Tanggal Surat</label>
+                <input id="tanggalSurat" type="date" />
+              </div>
+            </div>
+            <div class="input-row">
+              <label for="namaPT">Nama Perusahaan</label>
+              <input id="namaPT" type="text" placeholder="PT Maju Bersama" required />
+            </div>
+            <div class="input-row">
+              <label for="posisi">Posisi Dilamar</label>
+              <input id="posisi" type="text" placeholder="Admin" required />
+            </div>
+            <div class="input-row">
+              <label>Tanda Tangan Digital</label>
+              <div class="ttd-tabs" style="display:flex; gap:10px; margin-bottom:10px;">
+                <button type="button" class="btn-ghost" id="tabDrawTtd"
+                  style="padding:4px 10px; font-size:0.8rem; background:#eff6ff; color:#2563eb; border-color:#2563eb;">Gambar</button>
+                <button type="button" class="btn-ghost" id="tabUploadTtd"
+                  style="padding:4px 10px; font-size:0.8rem;">Upload Foto</button>
+              </div>
+
+              <div class="ttd-wrapper" id="ttdDrawArea">
+                <canvas id="signaturePad"></canvas>
+                <button type="button" id="clearTtd" class="btn-clear">Hapus</button>
+              </div>
+
+              <div class="ttd-wrapper" id="ttdUploadArea" style="display:none; text-align:center; position:relative;">
+                <input type="file" id="uploadTtdInput" accept="image/*" style="display:none;" />
+                <label for="uploadTtdInput" id="uploadTtdLabel"
+                  style="display:flex; align-items:center; justify-content:center; width:100%; height:100%; cursor:pointer; flex-direction:column; color:#2563eb;">
+                  <span>📁 Pilih Foto Tanda Tangan</span>
+                  <span style="font-size:0.75rem; color:#64748b; margin-top:5px;">Idealnya berlatar transparan
+                    (PNG)</span>
+                </label>
+                <img id="uploadTtdPreview" src=""
+                  style="display:none; max-width:100%; max-height:100%; object-fit:contain; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);" />
+                <button type="button" id="clearUploadTtd" class="btn-clear"
+                  style="display:none; z-index:100;">Hapus</button>
+              </div>
+            </div>
+
+            <div class="section-header mt-8">
+              <h2>Lampiran</h2>
+            </div>
+            <div class="input-row">
+              <label for="template">Gaya Bahasa</label>
+              <select id="template">
+                <option value="formal">Formal & Umum</option>
+                <option value="operator">Operator Pabrik</option>
+                <option value="operatoraja">Berdasarkan Iklan Lowongan</option>
+                <option value="fresh">Fresh Graduate</option>
+              </select>
+            </div>
+            <div id="extraInfoLowongan" class="card-inner mt-2" style="display:none; margin-bottom: 1rem;">
+              <div class="grid-2">
+                <div class="input-row">
+                  <label for="sumberInfo">Sumber Informasi</label>
+                  <input id="sumberInfo" type="text" placeholder="Instagram / LinkedIn / Web" />
+                </div>
+                <div class="input-row">
+                  <label for="tglInfo">Tanggal Informasi</label>
+                  <input id="tglInfo" type="date" />
+                </div>
+              </div>
+            </div>
+            <div class="toggle-container">
+              <label class="toggle-item">
+                <input type="checkbox" id="includeCV" /><span class="slider"></span><span class="toggle-label">Sertakan
+                  CV</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="includePasFoto" /><span class="slider"></span><span
+                  class="toggle-label">Sertakan Pas Foto</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="includeSKCK" /><span class="slider"></span><span
+                  class="toggle-label">Sertakan
+                  SKCK</span>
+              </label>
+            </div>
+            <div class="upload-area card-inner">
+              <div class="input-row">
+                <label>Pilih Berkas Pendukung (CV, Foto, Ijazah, dll)</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                  <input id="multiFileInp" type="file" class="file-input" accept="application/pdf,image/*" multiple
+                    style="display:none;" />
+                  <button type="button" class="btn-ghost" id="btnAddFiles"
+                    style="padding: 8px 15px; font-size: 0.85rem; width: 100%; border-style: dashed; background: #fff;">
+                    📁 Tambah Berkas (PDF / Gambar)
+                  </button>
+                </div>
+                <div id="fileListContainer" style="display: flex; flex-direction: column; gap: 6px;">
+                  <!-- List of files will appear here -->
+                  <p id="noFilesMsg"
+                    style="font-size: 0.8rem; color: var(--text-light); text-align: center; padding: 10px; border: 1px dashed var(--border); border-radius: 8px;">
+                    Belum ada berkas terpilih</p>
+                </div>
+                <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 10px;">💡 Urutan: Berkas yang
+                  ditambahkan pertama akan muncul di halaman pertama setelah surat.</p>
+                <p style="font-size: 0.65rem; color: #10b981; margin-top: 5px; font-weight: 600;">✅ File akan tersimpan otomatis di browser (IndexedDB) hingga ratusan MB.</p>
+              </div>
+              <div class="input-row mt-4">
+                <label for="berkasLain">Label Berkas Lain (Pisahkan koma)</label>
+                <input id="berkasLain" type="text" placeholder="Ijazah, Transkrip" />
+              </div>
+            </div>
+            <div class="card-inner mt-4" style="border-style: dashed; background: #fff;">
+              <label class="toggle-item" style="background: transparent; border: none; padding: 0;">
+                <input type="checkbox" id="compressPdf" /><span class="slider"></span>
+                <span class="toggle-label" style="font-weight: 700; color: var(--primary);">Kompres File PDF</span>
+              </label>
+              <div id="compressionOptions"
+                style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div class="input-row" style="margin-bottom: 0;">
+                    <label style="font-size: 0.75rem;">DPI</label>
+                    <input type="number" id="compDpi" value="150" min="50" max="300"
+                      style="padding: 5px; font-size: 0.85rem;" />
+                  </div>
+                  <div class="input-row" style="margin-bottom: 0;">
+                    <label style="font-size: 0.75rem;">Kualitas (%)</label>
+                    <input type="number" id="compQuality" value="75" min="10" max="100"
+                      style="padding: 5px; font-size: 0.85rem;" />
+                  </div>
+                </div>
+                <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 8px;">💡 Rekomendasi: DPI 150 &
+                  Kualitas 75% untuk hasil seimbang.</p>
+                <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 8px;">💡 Kompres PDF hanya berlaku
+                  hanya untuk jenis file ukuran gambar.</p>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="button" class="btn-ghost" id="btnPreview">Preview</button>
+              <button type="submit" class="btn-primary">Download PDF</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="preview-section" class="preview-section">
+          <div class="sticky-preview">
+            <div class="preview-header">
+              <h3>Draf Surat Resmi</h3>
+              <span class="badge-status" id="badgeStatus">Siap</span>
+            </div>
+            <div class="preview-content" id="previewArea"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- View 2: Isi Email -->
+    <div id="view-email" class="view-wrapper">
+      <div class="email-view-container">
+        <div class="email-section">
+          <div class="section-header" style="justify-content: space-between;">
+            <div>
+              <h2>Isi Lamaran Email</h2>
+              <p style="font-size: 0.85rem; color: var(--text-light); font-weight: 400;">Salin teks ini untuk isi email
+                lamaran Anda</p>
+              <p style="font-size: 0.75rem; color: #f59e0b; font-weight: 500; margin-top: 4px;">💡 Tip: Gunakan "Salin
+                Teks" untuk menjaga agar format tabel tetap rapi di Outlook/Gmail.</p>
+            </div>
+            <div class="template-selector" style="min-width: 180px;">
+              <label for="emailTemplateType" style="font-size: 0.75rem; margin-bottom: 4px;">Pilih Gaya Email:</label>
+              <select id="emailTemplateType" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 6px;">
+                <option value="ringkas">Ringkas (Default)</option>
+                <option value="formal">Formal (Detail)</option>
+                <option value="v1">Versi 1 (Creative/Content)</option>
+                <option value="v2">V2 (Operator/Pabrik)</option>
+              </select>
+            </div>
+          </div>
+          <div class="email-container card-inner" style="max-width: 800px; margin: 0 auto;">
+            <div id="emailPreviewBox" class="email-preview-box">
+              <!-- Content will be injected by script.js -->
+            </div>
+            <div class="email-actions">
+              <button type="button" class="btn-ghost" id="btnCopyEmail">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Salin Teks
+              </button>
+              <button type="button" class="btn-primary" id="btnSendEmail">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                Kirim Email
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- View 3: Pengaturan -->
+    <div id="view-settings" class="view-wrapper">
+      <div class="email-view-container">
+        <div class="email-section">
+          <div class="section-header">
+            <h2>Pengaturan Unduhan & Privasi</h2>
+          </div>
+          
+          <!-- Info Card -->
+          <div class="card-inner" style="max-width: 600px; margin: 0 auto 1.5rem; background: #eff6ff; border-color: #bfdbfe;">
+            <div style="display: flex; gap: 12px; align-items: start;">
+              <span style="font-size: 1.5rem;">💡</span>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Penyimpanan Otomatis Aktif</h3>
+                <p style="font-size: 0.85rem; color: var(--text-light); line-height: 1.5; margin: 0;">
+                  Semua data yang Anda masukkan (termasuk <b></b>tanda tangan dan file lampiran</b>) akan <b>tersimpan otomatis</b> di browser Anda menggunakan IndexedDB. Data akan tetap ada meskipun Anda menutup tab atau browser, sehingga Anda tidak perlu mengisi ulang form atau memilih file setiap kali.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-inner" style="max-width: 600px; margin: 0 auto;">
+            <div class="input-row">
+              <label class="toggle-item" style="padding: 15px; background: #fff;">
+                <input type="checkbox" id="useSaveDialog" /><span class="slider"></span>
+                <span class="toggle-label">Gunakan Dialog Simpan (Pilih Lokasi)</span>
+              </label>
+              <p style="font-size: 0.7rem; color: var(--text-light); margin-top: 10px; line-height: 1.4;">
+                💡 Jika diaktifkan, Anda akan diminta memilih folder tujuan setiap kali mengunduh.
+                Jika dimatikan, file akan langsung disimpan ke folder <b>Unduhan (Downloads)</b>.
+              </p>
+            </div>
+            <div class="input-row mt-4" style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+              <label>Preferensi Cookie</label>
+              <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">
+                Anda dapat mengatur ulang preferensi cookie di sini.
+              </p>
+              <button type="button" class="btn-ghost" id="resetCookieBtn" style="width: 100%;">
+                Reset Pengaturan Cookie
+              </button>
+            </div>
+            <div class="input-row mt-4" style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+              <label>Data Tersimpan</label>
+              <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">
+                Aplikasi ini menyimpan data form dan tanda tangan di localStorage, serta <b>file lampiran di IndexedDB</b>. Semua data tersimpan hanya di perangkat Anda dan tidak dikirim ke server.
+              </p>
+              <div style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--border);">
+                <p style="font-size: 0.75rem; color: var(--text-light); margin: 0; line-height: 1.5;">
+                  <b>Kapasitas Penyimpanan:</b><br>
+                  • localStorage: ~5-10 MB (data form & tanda tangan)<br>
+                  • IndexedDB: Hingga ratusan MB atau GB (file lampiran)<br>
+                  • File maksimal yang direkomendasikan: 10 MB per file
+                </p>
+              </div>
+              <button type="button" class="btn-ghost" id="clearAllDataBtn" style="width: 100%; background: #fee2e2; color: #dc2626; border-color: #fca5a5;">
+                🗑️ Hapus Semua Data Tersimpan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Banner -->
+  <div id="cookieBanner" class="cookie-banner">
+    <div class="cookie-content">
+      <div class="cookie-icon">🍪</div>
+      <div class="cookie-text">
+        <h3>Kebijakan Cookie</h3>
+        <p>Kami menggunakan cookie untuk meningkatkan pengalaman Anda dan menyimpan draf surat secara otomatis.</p>
+      </div>
+    </div>
+    <div class="cookie-actions">
+      <button id="cookieReject" class="btn-cookie-ghost">Tolak</button>
+      <button id="cookieAccept" class="btn-cookie-primary">Terima Semua</button>
+    </div>
+    <div class="cookie-footer">
+      <a href="#" id="cookieSettingsLink">Pengaturan</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  <script src="script.js"></script>
+
+  <!-- PWA: Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[PWA] Service Worker terdaftar:', reg.scope))
+          .catch(err => console.warn('[PWA] Registrasi SW gagal:', err));
+      });
+    }
+  </script>
+  <!-- Hamburger Menu Script -->
+  <script>
+    (function () {
+      var btn = document.getElementById('navHamburger');
+      var drawer = document.getElementById('navDrawer');
+      if (!btn || !drawer) return;
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        drawer.classList.toggle('open');
+        // Animasi ikon hamburger → X
+        btn.classList.toggle('is-open');
+      });
+
+      // Tutup drawer jika klik di luar navbar
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.navbar')) {
+          drawer.classList.remove('open');
+          btn.classList.remove('is-open');
+        }
+      });
+
+      // Tutup drawer jika salah satu link diklik
+      drawer.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          drawer.classList.remove('open');
+          btn.classList.remove('is-open');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
