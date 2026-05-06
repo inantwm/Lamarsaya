@@ -1183,6 +1183,28 @@ ${d.nama}`;
   // ── Main View Switching Logic (2-Slide) ──────────
   const mainTabBtns = document.querySelectorAll(".main-tab-btn");
   const viewWrappers = document.querySelectorAll(".view-wrapper");
+  const tabsContainer = document.querySelector(".main-tabs-container");
+
+  // Check if tabs are scrollable and add class
+  function checkTabsScroll() {
+    if (tabsContainer) {
+      const isScrollable = tabsContainer.scrollWidth > tabsContainer.clientWidth;
+      const isAtEnd = tabsContainer.scrollLeft >= (tabsContainer.scrollWidth - tabsContainer.clientWidth - 10);
+      
+      if (isScrollable && !isAtEnd) {
+        tabsContainer.classList.add('has-scroll');
+      } else {
+        tabsContainer.classList.remove('has-scroll');
+      }
+    }
+  }
+
+  // Check on load and resize
+  if (tabsContainer) {
+    checkTabsScroll();
+    window.addEventListener('resize', checkTabsScroll);
+    tabsContainer.addEventListener('scroll', checkTabsScroll);
+  }
 
   mainTabBtns.forEach(btn => {
     btn.onclick = () => {
@@ -1195,6 +1217,20 @@ ${d.nama}`;
         vw.classList.remove("active");
         if (vw.id === `view-${targetView}`) vw.classList.add("active");
       });
+
+      // Auto-scroll tab into view on mobile
+      if (tabsContainer && btn) {
+        const containerRect = tabsContainer.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        
+        // Calculate scroll position to center the button
+        const scrollLeft = btn.offsetLeft - (containerRect.width / 2) + (btnRect.width / 2);
+        
+        tabsContainer.scrollTo({
+          left: scrollLeft,
+          behavior: 'smooth'
+        });
+      }
 
       // Update visibility of extra info fields based on view/template
       updateExtraInfoVisibility();

@@ -120,16 +120,36 @@ html, body {
 
 /* ── MAIN TABS NAVIGATION ─────────────────────── */
 .main-tabs-container {
-  display: flex;
   background: #ffffff;
   border-bottom: 1px solid var(--border);
-  padding: 0 1rem;
-  gap: 1.5rem;
-  justify-content: center;
   position: sticky;
   top: 60px;
   z-index: 999;
   box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.main-tabs-container::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.main-tabs-wrapper {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0 1rem;
+  min-width: min-content;
+}
+
+/* Center tabs on desktop */
+@media (min-width: 768px) {
+  .main-tabs-wrapper {
+    justify-content: center;
+    min-width: 100%;
+  }
 }
 
 .main-tab-btn {
@@ -147,15 +167,47 @@ html, body {
   transition: all 0.2s;
   white-space: nowrap;
   position: relative;
-  top: 1px; /* Align border with container border */
+  top: 1px;
+  flex-shrink: 0; /* Prevent shrinking on mobile */
 }
-.main-tab-btn svg { color: var(--text-light); opacity: 0.6; transition: 0.2s; }
+
+.main-tab-btn svg { 
+  color: var(--text-light); 
+  opacity: 0.6; 
+  transition: 0.2s;
+  flex-shrink: 0;
+}
 
 .main-tab-btn.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
-.main-tab-btn.active svg { color: var(--primary); opacity: 1; transform: scale(1.1); }
+
+.main-tab-btn.active svg { 
+  color: var(--primary); 
+  opacity: 1; 
+  transform: scale(1.1); 
+}
+
+/* Mobile scroll hint */
+@media (max-width: 767px) {
+  .main-tabs-container::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 30px;
+    background: linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .main-tabs-container.has-scroll::after {
+    opacity: 1;
+  }
+}
 
 .view-wrapper { 
   display: none; 
