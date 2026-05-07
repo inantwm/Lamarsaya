@@ -19,6 +19,7 @@
     { id: "telepon", type: "text" },
     { id: "kotaSurat", type: "text" },
     { id: "tanggalSurat", type: "text" },
+    { id: "showLampiranCount", type: "checkbox" },
     { id: "namaPT", type: "text" },
     { id: "posisi", type: "text" },
     { id: "berkasLain", type: "text" },
@@ -728,12 +729,13 @@
       tglInfo: document.getElementById("tglInfo").value
     };
     const lampiran = getLampiran();
+    const showLampiranCount = document.getElementById("showLampiranCount").checked;
     const lines = TEMPLATES[d.template](d);
     const tglSrt = d.kota && d.tglSurat ? `${d.kota}, ${fmtTgl(d.tglSurat)}` : "";
 
     let html = `<div style="font-family:'Times New Roman', serif !important;">
       <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
-        <div><p style="margin:0">Perihal : Lamaran Pekerjaan</p>${lampiran.length > 0 ? `<p style="margin:0">Lampiran : ${lampiran.length} Berkas</p>` : ''}</div>
+        <div><p style="margin:0">Perihal : Lamaran Pekerjaan</p>${showLampiranCount && lampiran.length > 0 ? `<p style="margin:0">Lampiran : ${lampiran.length} Berkas</p>` : ''}</div>
         <span>${tglSrt}</span>
       </div>
       <p style="margin-top:20px;">Kepada Yth,<br><b>HRD ${d.pt}</b><br>Di tempat</p><br>`;
@@ -809,11 +811,17 @@
       let y = 30;
       const margin = 20;
       const lampiran = getLampiran();
+      const showLampiranCount = document.getElementById("showLampiranCount").checked;
 
       // Buat Surat
       if (d.kota && d.tglSurat) doc.text(`${d.kota}, ${fmtTgl(d.tglSurat)}`, 190, y, { align: "right" });
       doc.text(`Perihal : Lamaran Pekerjaan`, margin, y);
-      if (lampiran.length > 0) { doc.text(`Lampiran : ${lampiran.length} Berkas`, margin, y + 6); y += 20; } else { y += 15; }
+      if (showLampiranCount && lampiran.length > 0) { 
+        doc.text(`Lampiran : ${lampiran.length} Berkas`, margin, y + 6); 
+        y += 20; 
+      } else { 
+        y += 15; 
+      }
 
       doc.text("Kepada Yth,", margin, y);
       doc.setFont("times", "bold"); doc.text(`HRD ${d.pt}`, margin, y + 6);
