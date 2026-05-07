@@ -310,6 +310,109 @@ html, body {
   }
 }
 
+/* ── NEW LAYOUT: 4 BOXES ─────────────────────── */
+.main-grid-new {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .main-grid-new {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-grid-new {
+    padding: 1rem 0.75rem;
+    gap: 1rem;
+  }
+}
+
+.form-section-new {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .form-section-new {
+    gap: 1rem;
+  }
+}
+
+.form-box {
+  background: var(--bg-card);
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  transition: var(--transition);
+}
+
+.form-box:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+  .form-box {
+    padding: 1.25rem;
+    border-radius: var(--radius);
+  }
+}
+
+.form-actions-box {
+  padding: 1.25rem 1.75rem;
+}
+
+@media (max-width: 768px) {
+  .form-actions-box {
+    padding: 1rem 1.25rem;
+  }
+}
+
+.preview-section-new {
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .preview-section-new {
+    position: sticky;
+    top: 150px;
+    align-self: start;
+  }
+}
+
+.preview-box {
+  background: var(--bg-card);
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  transition: var(--transition);
+}
+
+.preview-box:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .preview-box {
+    padding: 1.25rem;
+    border-radius: var(--radius);
+  }
+}
+
 @media (min-width: 1024px) {
   .main-grid { 
     grid-template-columns: 420px 1fr; 
@@ -472,6 +575,11 @@ html, body {
   margin-bottom: 1.5rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--border-light);
+}
+
+.section-header svg {
+  color: var(--primary);
+  flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
@@ -766,17 +874,15 @@ input:hover, select:hover, textarea:hover {
   display: grid; 
   grid-template-columns: 1fr 2fr; 
   gap: 1rem; 
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 2px solid var(--border-light);
+  margin: 0;
+  padding: 0;
+  border: none;
 }
 
 @media (max-width: 768px) {
   .form-footer {
     grid-template-columns: 1fr;
     gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
   }
 }
 
