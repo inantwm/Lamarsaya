@@ -2,6 +2,42 @@
 
 All notable changes to LamarSaya will be documented in this file.
 
+## [2.0.3] - 2024-01-20 - Attachment Count Toggle
+
+### ✨ New Feature
+
+#### Added
+- **Toggle Jumlah Lampiran** 
+  - Checkbox untuk menampilkan/menyembunyikan jumlah lampiran di header surat
+  - Default: Aktif (tampilkan jumlah)
+  - Tersimpan otomatis di localStorage
+
+#### Use Case
+User bisa memilih apakah ingin menampilkan "Lampiran : 3 Berkas" di header surat atau tidak.
+
+**Contoh:**
+- ✅ Aktif: "Lampiran : 3 Berkas" muncul
+- ❌ Nonaktif: Tidak ada tulisan lampiran
+
+#### Location
+- Form: Detail Perusahaan & TTD section
+- Posisi: Setelah Kota Surat & Tanggal Surat
+
+#### Technical
+```javascript
+const showLampiranCount = document.getElementById("showLampiranCount").checked;
+
+// Preview
+${showLampiranCount && lampiran.length > 0 ? `<p>Lampiran : ${lampiran.length} Berkas</p>` : ''}
+
+// PDF
+if (showLampiranCount && lampiran.length > 0) { 
+  doc.text(`Lampiran : ${lampiran.length} Berkas`, margin, y + 6); 
+}
+```
+
+---
+
 ## [2.0.2] - 2024-01-20 - Mobile Navigation Fix
 
 ### 🎯 Mobile UX Improvement
