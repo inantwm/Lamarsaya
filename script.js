@@ -1,0 +1,1394 @@
+(() => {
+  const form = document.getElementById("formLamaran");
+  const previewArea = document.getElementById("previewArea");
+  const btnPreview = document.getElementById("btnPreview");
+  const badgeStatus = document.getElementById("badgeStatus");
+
+  // ── Auto-Save & Restore Form (localStorage) ───────────
+  const SAVE_KEY = "lamarsaya_form_data";
+  const SIGNATURE_KEY = "lamarsaya_signature_data";
+  const SIGNATURE_MODE_KEY = "lamarsaya_signature_mode";
+
+  const FORM_FIELDS = [
+    { id: "namaPelamar", type: "text" },
+    { id: "tempatLahir", type: "text" },
+    { id: "tglLahir", type: "text" },
+    { id: "pendidikan", type: "text" },
+    { id: "alamatPelamar", type: "textarea" },
+    { id: "email", type: "text" },
+    { id: "telepon", type: "text" },
+    { id: "kotaSurat", type: "text" },
+    { id: "tanggalSurat", type: "text" },
+    { id: "showLampiranCount", type: "checkbox" },
+    { id: "namaPT", type: "text" },
+    { id: "posisi", type: "text" },
+    { id: "berkasLain", type: "text" },
+    { id: "template", type: "select" },
+    { id: "includeCV", type: "checkbox" },
+    { id: "includePasFoto", type: "checkbox" },
+    { id: "includeSKCK", type: "checkbox" },
+    { id: "sumberInfo", type: "text" },
+    { id: "tglInfo", type: "text" },
+    { id: "compressPdf", type: "checkbox" },
+    { id: "compDpi", type: "text" },
+    { id: "compQuality", type: "text" },
+    { id: "useSaveDialog", type: "checkbox" },
+  ];
+
+  function saveFormData() {
+    const data = {};
+    FORM_FIELDS.forEach(({ id, type }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      data[id] = type === "checkbox" ? el.checked : el.value;
+    });
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      showAutoSaveIndicator();
+    } catch (e) { /* storage penuh / private mode */ }
+  }
+
+  function showAutoSaveIndicator() {
+    const indicator = document.getElementById("autoSaveIndicator");
+    if (!indicator) return;
+    indicator.classList.add("show");
+    setTimeout(() => {
+      indicator.classList.remove("show");
+    }, 2000);
+  }
+
+  function restoreFormData() {
+    let raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      FORM_FIELDS.forEach(({ id, type }) => {
+        const el = document.getElementById(id);
+        if (!el || !(id in data)) return;
+        if (type === "checkbox") el.checked = data[id];
+        else el.value = data[id];
+      });
+    } catch (e) { /* data korup, abaikan */ }
+  }
+
+  // Simpan tanda tangan ke localStorage
+  function saveSignature() {
+    try {
+      if (signatureMode === 'draw') {
+        const sigData = canvas.toDataURL();
+        localStorage.setItem(SIGNATURE_KEY, sigData);
+      } else {
+        localStorage.setItem(SIGNATURE_KEY, uploadedSignatureData);
+      }
+      localStorage.setItem(SIGNATURE_MODE_KEY, signatureMode);
+      showAutoSaveIndicator();
+    } catch (e) { /* storage penuh */ }
+  }
+
+  // Restore tanda tangan dari localStorage
+  function restoreSignature() {
+    try {
+      const savedMode = localStorage.getItem(SIGNATURE_MODE_KEY);
+      const savedSig = localStorage.getItem(SIGNATURE_KEY);
+      
+      if (!savedSig || savedSig === "data:,") return;
+
+      if (savedMode === 'upload') {
+        // Switch to upload tab
+        if (tabUpload) tabUpload.click();
+        uploadedSignatureData = savedSig;
+        uploadPreview.src = savedSig;
+        uploadPreview.style.display = 'block';
+        clearUploadBtn.style.display = 'block';
+        uploadLabel.style.display = 'none';
+      } else {
+        // Draw mode
+        if (tabDraw) tabDraw.click();
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+        };
+        img.src = savedSig;
+      }
+    } catch (e) { /* error restore */ }
+  }
+
+  // Pasang listener auto-save pada setiap field
+  FORM_FIELDS.forEach(({ id }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", saveFormData);
+    el.addEventListener("change", saveFormData);
+  });
+
+  // Restore data saat load
+  restoreFormData();
+
+  // 2. Signature Logic
+  const canvas = document.getElementById("signaturePad");
+  const ctx = canvas.getContext("2d");
+  const clearBtn = document.getElementById("clearTtd");
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    const ratio = window.devicePixelRatio || 1;
+    const oldData = canvas.toDataURL();
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = canvas.offsetHeight * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#000";
+    if (oldData !== "data:,") {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+      img.src = oldData;
+    }
+  }
+  window.onresize = resizeCanvas;
+  resizeCanvas();
+
+  let drawing = false;
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return { x, y };
+  };
+
+  canvas.onmousedown = (e) => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); };
+  canvas.onmousemove = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  canvas.onmouseup = () => { drawing = false; saveSignature(); };
+  canvas.ontouchstart = (e) => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); };
+  canvas.ontouchmove = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  canvas.ontouchend = () => { drawing = false; saveSignature(); };
+  clearBtn.onclick = () => { 
+    ctx.clearRect(0, 0, canvas.width, canvas.height); 
+    saveSignature(); 
+  };
+
+  // ── Signature Tab & Upload Logic ───────────────
+  let signatureMode = 'draw';
+  let uploadedSignatureData = '';
+
+  const tabDraw = document.getElementById('tabDrawTtd');
+  const tabUpload = document.getElementById('tabUploadTtd');
+  const drawArea = document.getElementById('ttdDrawArea');
+  const uploadArea = document.getElementById('ttdUploadArea');
+  const uploadInput = document.getElementById('uploadTtdInput');
+  const uploadPreview = document.getElementById('uploadTtdPreview');
+  const clearUploadBtn = document.getElementById('clearUploadTtd');
+  const uploadLabel = document.getElementById('uploadTtdLabel');
+
+  if (tabDraw && tabUpload) {
+    tabDraw.onclick = () => {
+      signatureMode = 'draw';
+      tabDraw.style.background = '#eff6ff'; tabDraw.style.color = '#2563eb'; tabDraw.style.borderColor = '#2563eb';
+      tabUpload.style.background = 'transparent'; tabUpload.style.color = 'inherit'; tabUpload.style.borderColor = 'transparent';
+      drawArea.style.display = 'block'; uploadArea.style.display = 'none';
+      resizeCanvas();
+      localStorage.setItem(SIGNATURE_MODE_KEY, 'draw');
+    };
+    tabUpload.onclick = () => {
+      signatureMode = 'upload';
+      tabUpload.style.background = '#eff6ff'; tabUpload.style.color = '#2563eb'; tabUpload.style.borderColor = '#2563eb';
+      tabDraw.style.background = 'transparent'; tabDraw.style.color = 'inherit'; tabDraw.style.borderColor = 'transparent';
+      uploadArea.style.display = 'flex'; drawArea.style.display = 'none';
+      localStorage.setItem(SIGNATURE_MODE_KEY, 'upload');
+    };
+  }
+
+  if (uploadInput) {
+    uploadInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedSignatureData = ev.target.result;
+        uploadPreview.src = uploadedSignatureData;
+        uploadPreview.style.display = 'block';
+        clearUploadBtn.style.display = 'block';
+        uploadLabel.style.display = 'none';
+        saveSignature();
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  if (clearUploadBtn) {
+    clearUploadBtn.onclick = () => {
+      uploadedSignatureData = '';
+      uploadInput.value = '';
+      uploadPreview.style.display = 'none';
+      uploadPreview.src = '';
+      clearUploadBtn.style.display = 'none';
+      uploadLabel.style.display = 'flex';
+      saveSignature();
+    };
+  }
+
+  const getSignatureData = () => {
+    if (signatureMode === 'draw') {
+      // Check if canvas is empty
+      const blank = document.createElement('canvas');
+      blank.width = canvas.width;
+      blank.height = canvas.height;
+      if (canvas.toDataURL() === blank.toDataURL()) return "data:,";
+      return canvas.toDataURL();
+    }
+    return uploadedSignatureData || "data:,";
+  };
+
+  // ── Extra Info Visibility Logic ───────────────
+  const templateSelect = document.getElementById("template");
+  const extraInfoLowongan = document.getElementById("extraInfoLowongan");
+
+  function updateExtraInfoVisibility() {
+    const emailTemplate = document.getElementById("emailTemplateType") ? document.getElementById("emailTemplateType").value : "";
+    const isEmailView = document.querySelector(".main-tab-btn[data-view='email']") ? document.querySelector(".main-tab-btn[data-view='email']").classList.contains("active") : false;
+
+    if (templateSelect.value === "operatoraja" || (isEmailView && (emailTemplate === "v1" || emailTemplate === "v2"))) {
+      extraInfoLowongan.style.display = "block";
+    } else {
+      extraInfoLowongan.style.display = "none";
+    }
+  }
+
+  templateSelect.addEventListener("change", updateExtraInfoVisibility);
+  if (document.getElementById("emailTemplateType")) {
+    document.getElementById("emailTemplateType").addEventListener("change", updateExtraInfoVisibility);
+  }
+  // Panggil sekali saat load (setelah restoreFormData)
+  updateExtraInfoVisibility();
+
+  // ── Compression Logic UI ───────────────
+  const compressPdfCheckbox = document.getElementById("compressPdf");
+  const compressionOptions = document.getElementById("compressionOptions");
+
+  function updateCompressionUI() {
+    if (compressPdfCheckbox.checked) {
+      compressionOptions.style.display = "block";
+    } else {
+      compressionOptions.style.display = "none";
+    }
+  }
+
+  compressPdfCheckbox.addEventListener("change", updateCompressionUI);
+  updateCompressionUI();
+
+  // ── IndexedDB Setup for File Storage ───────────────
+  const DB_NAME = "LamarSayaDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "files";
+  let db = null;
+
+  // Initialize IndexedDB
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      console.log("🔧 Initializing IndexedDB...");
+      
+      if (!window.indexedDB) {
+        console.error("❌ IndexedDB not supported in this browser");
+        reject(new Error("IndexedDB not supported"));
+        return;
+      }
+      
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      
+      request.onerror = (event) => {
+        console.error("❌ IndexedDB error:", event.target.error);
+        reject(request.error);
+      };
+      
+      request.onsuccess = (event) => {
+        db = event.target.result;
+        console.log("✅ IndexedDB initialized successfully");
+        
+        // Handle database errors
+        db.onerror = (event) => {
+          console.error("Database error:", event.target.error);
+        };
+        
+        resolve(db);
+      };
+      
+      request.onupgradeneeded = (event) => {
+        console.log("🔄 Upgrading database schema...");
+        const db = event.target.result;
+        
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const objectStore = db.createObjectStore(STORE_NAME, { 
+            keyPath: "id", 
+            autoIncrement: true 
+          });
+          console.log("✅ Object store created:", STORE_NAME);
+        }
+      };
+      
+      request.onblocked = () => {
+        console.warn("⚠️ Database upgrade blocked. Close other tabs using this app.");
+      };
+    });
+  }
+
+  // Save files to IndexedDB
+  async function saveFilesToDB(files) {
+    try {
+      if (!db) await initDB();
+      
+      // IMPORTANT: Process all files BEFORE creating transaction
+      // to avoid TransactionInactiveError
+      console.log("📦 Processing files to ArrayBuffer...");
+      const processedFiles = [];
+      
+      for (const file of files) {
+        try {
+          const fileData = {
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            lastModified: file.lastModified,
+            data: await file.arrayBuffer() // Process BEFORE transaction
+          };
+          processedFiles.push(fileData);
+          console.log(`  ✓ Processed: ${file.name} (${formatFileSize(file.size)})`);
+        } catch (e) {
+          console.error(`  ✗ Error processing file ${file.name}:`, e);
+          throw e;
+        }
+      }
+      
+      console.log(`✅ All ${processedFiles.length} files processed, creating transaction...`);
+      
+      // NOW create transaction and save
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        
+        transaction.oncomplete = () => {
+          console.log("✅ Transaction completed - Files saved to IndexedDB");
+          resolve();
+        };
+        
+        transaction.onerror = (event) => {
+          console.error("❌ Transaction error:", event.target.error);
+          reject(transaction.error);
+        };
+        
+        transaction.onabort = (event) => {
+          console.error("❌ Transaction aborted:", event.target.error);
+          reject(new Error("Transaction aborted"));
+        };
+        
+        // Clear existing files first
+        try {
+          store.clear();
+          console.log("  🗑️ Cleared old files");
+        } catch (e) {
+          console.error("Error clearing store:", e);
+        }
+        
+        // Add all processed files (synchronously now)
+        for (const fileData of processedFiles) {
+          try {
+            store.add(fileData);
+            console.log(`  💾 Added to store: ${fileData.name}`);
+          } catch (e) {
+            console.error(`  ✗ Error adding ${fileData.name}:`, e);
+            reject(e);
+            return;
+          }
+        }
+        
+        console.log("  ⏳ Waiting for transaction to complete...");
+      });
+    } catch (error) {
+      console.error("❌ Error in saveFilesToDB:", error);
+      throw error;
+    }
+  }
+
+  // Load files from IndexedDB
+  async function loadFilesFromDB() {
+    try {
+      if (!db) await initDB();
+      const transaction = db.transaction([STORE_NAME], "readonly");
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.getAll();
+      
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => {
+          const filesData = request.result;
+          console.log(`📂 Loaded ${filesData.length} files from IndexedDB`);
+          
+          const files = filesData.map(fileData => {
+            const blob = new Blob([fileData.data], { type: fileData.type });
+            return new File([blob], fileData.name, {
+              type: fileData.type,
+              lastModified: fileData.lastModified
+            });
+          });
+          resolve(files);
+        };
+        request.onerror = () => {
+          console.error("Error loading files:", request.error);
+          reject(request.error);
+        };
+      });
+    } catch (error) {
+      console.error("Error in loadFilesFromDB:", error);
+      return []; // Return empty array on error
+    }
+  }
+
+  // Clear files from IndexedDB
+  async function clearFilesFromDB() {
+    try {
+      if (!db) await initDB();
+      
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        
+        transaction.oncomplete = () => {
+          console.log("✅ All files cleared from IndexedDB");
+          resolve();
+        };
+        transaction.onerror = () => {
+          console.error("Error clearing files:", transaction.error);
+          reject(transaction.error);
+        };
+        
+        store.clear();
+      });
+    } catch (error) {
+      console.error("Error in clearFilesFromDB:", error);
+      throw error;
+    }
+  }
+
+  // ── File List Manager Logic ───────────────
+  let selectedFiles = [];
+  const btnAddFiles = document.getElementById("btnAddFiles");
+  const multiFileInp = document.getElementById("multiFileInp");
+  const fileListContainer = document.getElementById("fileListContainer");
+  const noFilesMsg = document.getElementById("noFilesMsg");
+
+  function renderFileList() {
+    fileListContainer.innerHTML = "";
+    if (selectedFiles.length === 0) {
+      fileListContainer.appendChild(noFilesMsg);
+      return;
+    }
+
+    selectedFiles.forEach((file, index) => {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.padding = "6px 10px";
+      row.style.background = "#fff";
+      row.style.border = "1px solid var(--border)";
+      row.style.borderRadius = "6px";
+      row.style.fontSize = "0.8rem";
+
+      const nameContainer = document.createElement("div");
+      nameContainer.style.overflow = "hidden";
+      nameContainer.style.maxWidth = "70%";
+
+      const name = document.createElement("span");
+      name.textContent = `${index + 1}. ${file.name}`;
+      name.style.display = "block";
+      name.style.overflow = "hidden";
+      name.style.textOverflow = "ellipsis";
+      name.style.whiteSpace = "nowrap";
+
+      const size = document.createElement("span");
+      size.textContent = formatFileSize(file.size);
+      size.style.fontSize = "0.7rem";
+      size.style.color = "var(--text-light)";
+      size.style.display = "block";
+
+      nameContainer.appendChild(name);
+      nameContainer.appendChild(size);
+
+      const btnRemove = document.createElement("button");
+      btnRemove.type = "button";
+      btnRemove.textContent = "✕";
+      btnRemove.style.border = "none";
+      btnRemove.style.background = "#fee2e2";
+      btnRemove.style.color = "#dc2626";
+      btnRemove.style.borderRadius = "4px";
+      btnRemove.style.padding = "2px 8px";
+      btnRemove.style.cursor = "pointer";
+      btnRemove.style.fontWeight = "bold";
+      btnRemove.onclick = async () => {
+        console.log(`🗑️ Removing file: ${file.name}`);
+        selectedFiles.splice(index, 1);
+        renderFileList();
+        
+        try {
+          await saveFilesToDB(selectedFiles);
+          showAutoSaveIndicator();
+          console.log("✅ File removed and IndexedDB updated");
+        } catch (error) {
+          console.error("❌ Error updating IndexedDB after remove:", error);
+          // Don't show alert for remove errors, just log
+        }
+      };
+
+      row.appendChild(nameContainer);
+      row.appendChild(btnRemove);
+      fileListContainer.appendChild(row);
+    });
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  if (btnAddFiles) {
+    btnAddFiles.onclick = () => multiFileInp.click();
+    multiFileInp.onchange = async (e) => {
+      const files = Array.from(e.target.files);
+      
+      if (files.length === 0) return;
+      
+      console.log(`📁 Adding ${files.length} file(s)...`);
+      selectedFiles = [...selectedFiles, ...files];
+      
+      // Render immediately for better UX
+      renderFileList();
+      
+      try {
+        await saveFilesToDB(selectedFiles);
+        showAutoSaveIndicator();
+        console.log("✅ Files saved successfully!");
+        
+        // VERIFY: Load back to confirm save
+        console.log("🔍 Verifying save...");
+        const verifyFiles = await loadFilesFromDB();
+        console.log(`✅ Verification: ${verifyFiles.length} files in database`);
+        
+        if (verifyFiles.length !== selectedFiles.length) {
+          console.warn(`⚠️ Mismatch! Expected ${selectedFiles.length}, got ${verifyFiles.length}`);
+        }
+        
+      } catch (error) {
+        console.error("❌ Error saving files:", error);
+        console.error("Error details:", {
+          name: error.name,
+          message: error.message,
+          stack: error.stack
+        });
+        
+        // Show more specific error message
+        let errorMsg = "⚠️ Gagal menyimpan file.\n\n";
+        
+        if (error.name === "QuotaExceededError") {
+          errorMsg += "Storage penuh! Coba:\n";
+          errorMsg += "• Hapus file lama yang tidak digunakan\n";
+          errorMsg += "• Kompres file PDF sebelum upload\n";
+          errorMsg += "• Gunakan file dengan ukuran lebih kecil";
+        } else if (error.message && error.message.includes("aborted")) {
+          errorMsg += "Transaksi dibatalkan. Coba lagi.";
+        } else {
+          errorMsg += `Error: ${error.message || "Unknown error"}\n\n`;
+          errorMsg += "Coba:\n";
+          errorMsg += "• Refresh halaman dan coba lagi\n";
+          errorMsg += "• Gunakan file dengan ukuran lebih kecil\n";
+          errorMsg += "• Buka console (F12) untuk detail error";
+        }
+        
+        alert(errorMsg);
+        
+        // Rollback on error
+        selectedFiles = selectedFiles.filter(f => !files.includes(f));
+        renderFileList();
+      }
+      
+      multiFileInp.value = "";
+    };
+  }
+
+  // Load files from IndexedDB on page load
+  async function restoreFiles() {
+    try {
+      console.log("🔄 Restoring files from IndexedDB...");
+      await initDB();
+      console.log("✅ Database initialized for restore");
+      
+      const files = await loadFilesFromDB();
+      console.log(`📂 Got ${files.length} files from database`);
+      
+      if (files.length > 0) {
+        selectedFiles = files;
+        console.log("📋 Files assigned to selectedFiles:", selectedFiles.map(f => f.name));
+        renderFileList();
+        console.log(`✅ Restored ${files.length} file(s) and rendered`);
+      } else {
+        console.log("ℹ️ No files to restore");
+      }
+    } catch (error) {
+      console.error("❌ Error restoring files:", error);
+      console.error("Error details:", {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
+      // Don't show alert on page load, just log
+    }
+  }
+
+  // 3. Helpers
+  const fmtTgl = (iso) => {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    const bln = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    return `${d} ${bln[m - 1]} ${y}`;
+  };
+
+  const getLampiran = () => {
+    let list = [];
+    if (document.getElementById("includeCV").checked) list.push("Curriculum Vitae (CV)");
+    if (document.getElementById("includePasFoto").checked) list.push("Pas Foto");
+    if (document.getElementById("includeSKCK").checked) list.push("SKCK");
+    const lain = document.getElementById("berkasLain").value;
+    if (lain) list = [...list, ...lain.split(',').map(s => s.trim()).filter(s => s !== "")];
+    return list;
+  };
+
+  /**
+   * Kompres gambar menggunakan Canvas
+   * @param {File|Blob|string} source - File, Blob, atau DataURL
+   * @param {number} quality - 0.0 - 1.0
+   * @param {number} maxWidth - Max lebar px
+   * @param {string} bgColor - Background color (default white for JPEG)
+   * @returns {Promise<string>} - DataURL hasil kompresi
+   */
+  const compressImage = (source, quality = 0.7, maxWidth = 1200, bgColor = "#ffffff") => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        // Fill background (avoid black box for transparent PNG to JPEG)
+        if (bgColor) {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(null);
+      if (typeof source === "string") img.src = source;
+      else {
+        const reader = new FileReader();
+        reader.onload = (e) => (img.src = e.target.result);
+        reader.readAsDataURL(source);
+      }
+    });
+  };
+
+  const TEMPLATES = {
+    formal: (d) => ["Dengan hormat,", "", "Saya yang bertanda tangan di bawah ini:", "[[ID]]", "", `Dengan ini mengajukan permohonan untuk melamar pekerjaan di ${d.pt} sebagai ${d.posisi}.`],
+    operator: (d) => ["Dengan hormat,", "", "Saya yang bertanda tangan di bawah ini:", "[[ID]]", "", `Mengajukan lamaran kerja sebagai ${d.posisi} di ${d.pt}.`, "Saya terbiasa bekerja mengikuti SOP, menjaga kualitas, dan siap bekerja dengan sistem shift."],
+    operatoraja: (d) => ["Dengan hormat,", "", `Berdasarkan informasi lowongan kerja yang saya peroleh dari ${d.sumberInfo || '...'} pada tanggal ${fmtTgl(d.tglInfo) || '.....'}, bahwa perusahaan yang Bapak/Ibu pimpin membutuhkan tenaga kerja sebagai ${d.posisi}, dengan ini saya bermaksud mengajukan lamaran.`, "", "Saya yang bertanda tangan di bawah ini:", "[[ID]]", "", `Mengajukan permohonan untuk menjadi tenaga kerja di ${d.pt} sebagai ${d.posisi}.`,],
+    fresh: (d) => ["Dengan hormat,", "", `Perkenalkan, saya ${d.nama} (${d.tempat}, ${fmtTgl(d.tglLahir)}), lulusan ${d.pendidikan}.`, `Saya bermaksud melamar posisi ${d.posisi} di ${d.pt}.`, "", "Saya memiliki kemauan belajar yang tinggi, cepat beradaptasi, dan siap berkembang bersama perusahaan.", "", `Kontak saya: ${d.telepon} | ${d.email}`]
+  };
+
+  // 4. Preview
+  btnPreview.onclick = () => {
+    const d = {
+      nama: document.getElementById("namaPelamar").value,
+      tempat: document.getElementById("tempatLahir").value,
+      tglLahir: document.getElementById("tglLahir").value,
+      pendidikan: document.getElementById("pendidikan").value,
+      alamat: document.getElementById("alamatPelamar").value,
+      email: document.getElementById("email").value,
+      telepon: document.getElementById("telepon").value,
+      kota: document.getElementById("kotaSurat").value,
+      tglSurat: document.getElementById("tanggalSurat").value,
+      pt: document.getElementById("namaPT").value,
+      posisi: document.getElementById("posisi").value,
+      template: document.getElementById("template").value,
+      sumberInfo: document.getElementById("sumberInfo").value,
+      tglInfo: document.getElementById("tglInfo").value
+    };
+    const lampiran = getLampiran();
+    const showLampiranCount = document.getElementById("showLampiranCount").checked;
+    const lines = TEMPLATES[d.template](d);
+    const tglSrt = d.kota && d.tglSurat ? `${d.kota}, ${fmtTgl(d.tglSurat)}` : "";
+
+    let html = `<div style="font-family:'Times New Roman', serif !important;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+        <div><p style="margin:0">Perihal : Lamaran Pekerjaan</p>${showLampiranCount && lampiran.length > 0 ? `<p style="margin:0">Lampiran : ${lampiran.length} Berkas</p>` : ''}</div>
+        <span>${tglSrt}</span>
+      </div>
+      <p style="margin-top:20px;">Kepada Yth,<br><b>HRD ${d.pt}</b><br>Di tempat</p><br>`;
+
+    lines.forEach(l => {
+      if (l === "[[ID]]") {
+        const iden = [["Nama", d.nama], ["Tempat/Tgl Lahir", `${d.tempat}, ${fmtTgl(d.tglLahir)}`], ["Pendidikan", d.pendidikan], ["Alamat", d.alamat], ["Email", d.email], ["No. HP", d.telepon]];
+        html += `<table style="width:100%; border-collapse:collapse; margin:10px 0;">`;
+        iden.forEach(i => {
+          html += `<tr>
+            <td style="width:140px; vertical-align:top; padding:2px 0;">${i[0]}</td>
+            <td style="width:20px; vertical-align:top; padding:2px 0;">:</td>
+            <td style="vertical-align:top; padding:2px 0;">${i[1]}</td>
+          </tr>`;
+        });
+        html += `</table>`;
+      } else { html += `<p style="margin:0; text-align:justify; line-height:1.6;">${l}</p>`; }
+    });
+
+    if (lampiran.length > 0) {
+      html += `<br><p style="margin-bottom:5px;">Sebagai bahan pertimbangan, saya lampirkan:</p>`;
+      lampiran.forEach((item, i) => { html += `<p style="margin:0">${i + 1}. ${item}</p>`; });
+    }
+
+    html += `<br><p>Demikian surat lamaran ini saya sampaikan. Terima kasih.</p>
+      <div style="text-align:right; margin-top:30px; padding-right:20px;">
+        <p style="margin-bottom:40px;">Hormat saya,</p>
+        <div style="margin-bottom:10px;"><img src="${getSignatureData()}" style="height:60px; display:${getSignatureData() === "data:," ? 'none' : 'inline-block'}"></div>
+        <p><b>${d.nama}</b></p>
+      </div></div>`;
+    previewArea.innerHTML = html;
+  };
+
+  // 5. Download Logic
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    badgeStatus.textContent = "Proses...";
+    const isCompress = document.getElementById("compressPdf").checked;
+
+    const dpi = parseInt(document.getElementById("compDpi").value) || 150;
+    const qualityPct = parseInt(document.getElementById("compQuality").value) || 75;
+
+    // Quality & MaxWidth calculation based on DPI
+    // A4 width is 8.27 inches. 
+    const imgQuality = qualityPct / 100;
+    const imgMaxWidth = Math.round(dpi * 8.27);
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const { PDFDocument } = window.PDFLib;
+
+      const d = {
+        nama: document.getElementById("namaPelamar").value,
+        tempat: document.getElementById("tempatLahir").value,
+        tglLahir: document.getElementById("tglLahir").value,
+        pendidikan: document.getElementById("pendidikan").value,
+        alamat: document.getElementById("alamatPelamar").value,
+        email: document.getElementById("email").value,
+        telepon: document.getElementById("telepon").value,
+        kota: document.getElementById("kotaSurat").value,
+        tglSurat: document.getElementById("tanggalSurat").value,
+        pt: document.getElementById("namaPT").value,
+        posisi: document.getElementById("posisi").value,
+        template: document.getElementById("template").value,
+        sumberInfo: document.getElementById("sumberInfo").value,
+        tglInfo: document.getElementById("tglInfo").value
+      };
+
+      const doc = new jsPDF({ compress: true });
+      doc.setFont("times", "normal");
+      doc.setFontSize(11);
+
+      let y = 30;
+      const margin = 20;
+      const lampiran = getLampiran();
+      const showLampiranCount = document.getElementById("showLampiranCount").checked;
+
+      // Buat Surat
+      if (d.kota && d.tglSurat) doc.text(`${d.kota}, ${fmtTgl(d.tglSurat)}`, 190, y, { align: "right" });
+      doc.text(`Perihal : Lamaran Pekerjaan`, margin, y);
+      if (showLampiranCount && lampiran.length > 0) { 
+        doc.text(`Lampiran : ${lampiran.length} Berkas`, margin, y + 6); 
+        y += 20; 
+      } else { 
+        y += 15; 
+      }
+
+      doc.text("Kepada Yth,", margin, y);
+      doc.setFont("times", "bold"); doc.text(`HRD ${d.pt}`, margin, y + 6);
+      doc.setFont("times", "normal"); doc.text("Di tempat", margin, y + 12);
+      y += 25;
+
+      TEMPLATES[d.template](d).forEach(l => {
+        if (l === "[[ID]]") {
+          const iden = [["Nama", d.nama], ["Tempat/Tgl Lahir", `${d.tempat}, ${fmtTgl(d.tglLahir)}`], ["Pendidikan", d.pendidikan], ["Alamat", d.alamat], ["Email", d.email], ["No. HP", d.telepon]];
+          iden.forEach(i => {
+            doc.text(i[0], margin, y);
+            doc.text(":", 60, y);
+            const wrappedVal = doc.splitTextToSize(i[1], 125);
+            doc.text(wrappedVal, 65, y);
+            y += (wrappedVal.length * 6.5);
+          });
+        } else if (l === "") { y += 4; }
+        else { const st = doc.splitTextToSize(l, 170); doc.text(st, margin, y); y += (st.length * 6); }
+      });
+
+      if (lampiran.length > 0) {
+        y += 5; doc.text("Sebagai bahan pertimbangan, saya lampirkan:", margin, y); y += 7;
+        lampiran.forEach((item, i) => { doc.text(`${i + 1}. ${item}`, margin, y); y += 6; });
+      }
+
+      y += 10; doc.text("Demikian surat lamaran ini saya sampaikan. Terima kasih.", margin, y);
+      y += 20; doc.text("Hormat saya,", 190, y, { align: "right" });
+
+      let sigData = getSignatureData();
+      if (sigData !== "data:,") {
+        if (isCompress) {
+          badgeStatus.textContent = "Kompres TTD...";
+          sigData = await compressImage(sigData, imgQuality, 400);
+          doc.addImage(sigData, "JPEG", 155, y + 2, 35, 15);
+        } else {
+          doc.addImage(sigData, "PNG", 155, y + 2, 35, 15);
+        }
+      }
+
+      doc.setFont("times", "bold"); doc.text(d.nama, 190, y + 25, { align: "right" });
+
+      // Merge PDF
+      const master = await PDFDocument.create();
+      const letterBytes = await doc.output("arraybuffer");
+      const letterPdf = await PDFDocument.load(letterBytes);
+      const copiedPages = await master.copyPages(letterPdf, letterPdf.getPageIndices());
+      copiedPages.forEach(p => master.addPage(p));
+
+      for (const file of selectedFiles) {
+        const bytes = await file.arrayBuffer();
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext === "pdf") {
+          const src = await PDFDocument.load(bytes);
+          const pgs = await master.copyPages(src, src.getPageIndices());
+          pgs.forEach(p => master.addPage(p));
+        } else if (["jpg", "jpeg", "png"].includes(ext)) {
+          let imgBytes = bytes;
+          if (isCompress) {
+            badgeStatus.textContent = `Kompres ${file.name}...`;
+            const compressedDataUrl = await compressImage(file, imgQuality, imgMaxWidth);
+            if (compressedDataUrl) {
+              const base64 = compressedDataUrl.split(',')[1];
+              imgBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer;
+            }
+          }
+
+          const img = (ext === "png" && !isCompress) ? await master.embedPng(imgBytes) : await master.embedJpg(imgBytes);
+          const page = master.addPage();
+          const { width, height } = page.getSize();
+          const sc = Math.min((width - 40) / img.width, (height - 40) / img.height);
+          page.drawImage(img, { x: (width - img.width * sc) / 2, y: (height - img.height * sc) / 2, width: img.width * sc, height: img.height * sc });
+        }
+      }
+
+      const finalBytes = await master.save({ useObjectStreams: true });
+      const blob = new Blob([finalBytes], { type: "application/pdf" });
+      const fileName = `Lamaran Pekerjaan_${d.nama}_${d.pt}_${d.posisi}.pdf`;
+
+      const usePicker = document.getElementById("useSaveDialog").checked;
+
+      if (usePicker && window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'PDF Document',
+              accept: { 'application/pdf': ['.pdf'] },
+            }],
+          });
+          const writable = await handle.createWritable();
+          // Convert blob to ArrayBuffer for proper writing
+          const arrayBuffer = await blob.arrayBuffer();
+          await writable.write(arrayBuffer);
+          await writable.close();
+        } catch (err) {
+          if (err.name !== 'AbortError') throw err;
+          // User cancelled, do nothing or fallback
+          badgeStatus.textContent = "Dibatalkan";
+          return;
+        }
+      } else {
+        saveAs(blob, fileName);
+      }
+
+      badgeStatus.textContent = "Selesai";
+    } catch (err) {
+      console.error(err);
+      alert("Terjadi kesalahan saat membuat PDF. Pastikan koneksi stabil.");
+      badgeStatus.textContent = "Gagal";
+    }
+  };
+
+  // ── Email Template Logic ────────────────────────
+
+  const emailPreviewBox = document.getElementById("emailPreviewBox");
+  const btnCopyEmail = document.getElementById("btnCopyEmail");
+  const btnSendEmail = document.getElementById("btnSendEmail");
+  const emailTemplateType = document.getElementById("emailTemplateType");
+
+  function updateEmailTemplate() {
+    const d = {
+      nama: document.getElementById("namaPelamar").value || "(nama)",
+      pt: document.getElementById("namaPT").value || "(nama pt)",
+      posisi: document.getElementById("posisi").value || "(posisi)",
+      tempat: document.getElementById("tempatLahir").value || "(tempat)",
+      tglLahir: document.getElementById("tglLahir").value || "",
+      alamat: document.getElementById("alamatPelamar").value || "(alamat)",
+      pendidikan: document.getElementById("pendidikan").value || "(pendidikan)",
+      email: document.getElementById("email").value || "(email)",
+      telepon: document.getElementById("telepon").value || "(no hp)",
+      sumberInfo: document.getElementById("sumberInfo").value || "",
+      tglInfo: document.getElementById("tglInfo").value || "",
+      kota: document.getElementById("kotaSurat").value || "(Kota)"
+    };
+
+    const type = emailTemplateType ? emailTemplateType.value : "ringkas";
+    let emailBody = "";
+
+    if (type === "formal") {
+      const iden = [
+        ["Nama", d.nama],
+        ["Tempat/Tgl. Lahir", `${d.tempat}, ${fmtTgl(d.tglLahir) || "(tgl lahir)"}`],
+        ["Alamat", d.alamat],
+        ["Pendidikan", d.pendidikan],
+        ["Email", d.email],
+        ["No Hp", d.telepon]
+      ];
+
+      let tableHtml = `<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: none; font-family: Arial, sans-serif; margin: 20px 0; width: 100%; max-width: 600px;">`;
+      iden.forEach(row => {
+        tableHtml += `<tr>
+          <td style="padding-right: 15px; padding-bottom: 6px; font-weight: bold; color: #000; white-space: nowrap; width: 120px; vertical-align: top;">${row[0]}</td>
+          <td style="padding-right: 10px; padding-bottom: 6px; vertical-align: top; width: 10px;">:</td>
+          <td style="padding-bottom: 6px; color: #333; vertical-align: top; word-break: break-word;">${row[1]}</td>
+        </tr>`;
+      });
+      tableHtml += `</table>`;
+
+      emailBody = `<p style="margin:0 0 15px 0;">Dengan Hormat,</p>
+      <p style="margin:0 0 15px 0;">Melalui email ini saya sampaikan ketertarikan saya untuk bisa bergabung di Perusahaan yang Bapak/Ibu pimpin, sebagai <b>${d.posisi}</b>.</p>
+      ${tableHtml}
+      <p style="margin:15px 0;">bermaksud untuk melamar pekerjaan di perusahaan yang Bapak/Ibu pimpin.</p>
+      <p style="margin:15px 0;">Bersama dengan email ini saya lampirkan CV dan beberapa berkas pendukung lainnya untuk dijadikan sebagai bahan pertimbangan Bapak/Ibu.</p>
+      <p style="margin:15px 0;">Atas perhatian dan kesempatan yang diberikan saya ucapkan terima kasih.</p>
+      <div style="margin-top:30px;">
+        <p style="margin:0;">Hormat saya,</p>
+        <p style="margin:5px 0 0 0;"><b>${d.nama}</b></p>
+      </div>`;
+
+      if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
+    } else if (type === "v1") {
+      // Image 1: Versi 1
+      const tglI = fmtTgl(d.tglInfo) || "(tanggal)";
+      const sumberI = d.sumberInfo || "(sumber info)";
+
+      emailBody = `<p style="margin:0 0 15px 0;">Perkenalkan saya <b>${d.nama}</b>. Saya menuliskan email ini bermaksud untuk menyampaikan bahwa saya berkenan untuk bekerja sebagai <b>${d.posisi}</b> seperti yang dibutuhkan oleh perusahaan <b>${d.pt}</b> pada postingan di <b>${sumberI}</b> tanggal <b>${tglI}</b>.</p>
+      <p style="margin:0 0 15px 0;">Adapun kualifikasi yang saya punyai seluruhnya memenuhi setiap aspek persyaratan. Saya memiliki basic kerja yang mumpuni, saya juga memiliki kegemaran belajar hal baru, saya juga suka mempelajari dan mudah beradaptasi dengan lingkungan baru.</p>
+      <p style="margin:0 0 15px 0;">Saya percaya bahwa kemampuan dan pengetahuan saya akan memberikan dampak yang baik untuk perusahaan Anda.</p>
+      <p style="margin:0 0 15px 0;">Adapun persyaratan yang sudah saya penuhi sebagaimana persyaratan yang perusahaan minta pada postingan <b>${sumberI}</b> tersebut. Berikut saya telah melampirkan Curriculum Vitae (CV) dan Berkas Pendukung lainnya.</p>
+      <p style="margin:0 0 15px 0;">Besar harapan saya untuk dapat bergabung dan diterima di <b>${d.pt}</b>. Atas perhatiannya, saya ucapkan terima kasih.</p>
+      <div style="margin-top:30px;">
+        <p style="margin:0;">Hormat Saya,</p>
+        <p style="margin:5px 0 0 0;"><b>${d.nama}</b></p>
+      </div>`;
+
+      if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
+    } else if (type === "v2") {
+      // Image 2: V2
+      const kotaX = d.kota || "(Kota)";
+      const tglI = fmtTgl(d.tglInfo) || "(tanggal)";
+      const sumberI = d.sumberInfo || "(sumber info)";
+      const lampiran = getLampiran();
+      let lampiranHtml = "";
+      if (lampiran.length > 0) {
+        lampiranHtml = `<ul style="margin:10px 0; padding-left:20px;">`;
+        lampiran.forEach(item => { lampiranHtml += `<li>${item}</li>`; });
+        lampiranHtml += `</ul>`;
+      }
+
+      emailBody = `<div style="margin-bottom:20px;">
+        <p style="margin:0;">Kepada Yth Pimpinan HRD <b>${d.pt}</b></p>
+        <p style="margin:0;">Di ${kotaX}</p>
+      </div>
+      <p style="margin:0 0 15px 0;">Dengan hormat,</p>
+      <p style="margin:0 0 15px 0;">Perkenalkan nama saya <b>${d.nama}</b> yang merupakan lulusan dari <b>${d.pendidikan || '(pendidikan)'}</b>. Saya mempunyai ketertarikan tinggi untuk melamar posisi sebagai <b>${d.posisi}</b> di <b>${d.pt}</b>. Saya mendapatkan informasi lowongan kerja tersebut dari postingan di <b>${sumberI}</b> pada tanggal <b>${tglI}</b>.</p>
+      <p style="margin:0 0 15px 0;">Saya memiliki pengetahuan yang memadai dan motivasi kerja yang tinggi. Saya mempunyai pengalaman dan kemauan untuk memberikan kontribusi terbaik di posisi yang saya lamar.</p>
+      <p style="margin:0 0 15px 0;">Sebagai persyaratan dalam melamar kerja, berikut saya melampirkan CV dan pendukung lainnya yang dibutuhkan, termasuk:</p>
+      ${lampiranHtml}
+      <p style="margin:15px 0 0 0;">Melalui pengalaman dan pendidikan saya, saya harap dapat menjadi pertimbangan untuk diterima. Terima kasih.</p>
+      <div style="margin-top:30px;">
+        <p style="margin:0;">Hormat saya,</p>
+        <p style="margin:5px 0 0 0;"><b>${d.nama}</b></p>
+      </div>`;
+
+      if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
+    } else {
+      // Default: Ringkas
+      emailBody = `<p>Dengan Hormat</p>
+      <p>Yth. Rekrutmen <b>${d.pt}</b></p>
+      <p>Saya <b>${d.nama}</b>, melampirkan berkas yang dibutuhkan untuk melamar sebagai <b>${d.posisi}</b> pada <b>${d.pt}</b>.</p>
+      <p>Terima kasih atas perhatiannya.</p>
+      <br>
+      <p>Hormat Saya,</p>
+      <p><b>${d.nama}</b></p>`;
+
+      if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
+    }
+  }
+
+  // Update email template on input
+  FORM_FIELDS.forEach(({ id }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", updateEmailTemplate);
+    el.addEventListener("change", updateEmailTemplate);
+  });
+
+  if (emailTemplateType) {
+    emailTemplateType.addEventListener("change", updateEmailTemplate);
+  }
+
+  // Initial update
+  updateEmailTemplate();
+
+  if (btnCopyEmail) {
+    btnCopyEmail.onclick = async () => {
+      try {
+        const type = "text/html";
+        // Optimized wrapper for clean pasting in Gmail/Outlook
+        const wrappedHtml = `<div style="font-family: Arial, Helvetica, sans-serif; font-size: 11pt;">${emailPreviewBox.innerHTML}</div>`;
+        const blob = new Blob([wrappedHtml], { type });
+        const textBlob = new Blob([emailPreviewBox.innerText], { type: "text/plain" });
+        const data = [new ClipboardItem({ [type]: blob, "text/plain": textBlob })];
+        await navigator.clipboard.write(data);
+
+        const originalHtml = btnCopyEmail.innerHTML;
+        btnCopyEmail.innerHTML = "✅ Tersalin!";
+        setTimeout(() => btnCopyEmail.innerHTML = originalHtml, 2000);
+      } catch (err) {
+        console.error("Copy failed", err);
+        // Fallback for older browsers
+        const text = emailPreviewBox.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const originalHtml = btnCopyEmail.innerHTML;
+          btnCopyEmail.innerHTML = "✅ Tersalin!";
+          setTimeout(() => btnCopyEmail.innerHTML = originalHtml, 2000);
+        });
+      }
+    };
+  }
+
+  if (btnSendEmail) {
+    btnSendEmail.onclick = () => {
+      const d = {
+        nama: document.getElementById("namaPelamar").value,
+        pt: document.getElementById("namaPT").value,
+        posisi: document.getElementById("posisi").value,
+        tempat: document.getElementById("tempatLahir").value,
+        tglLahir: document.getElementById("tglLahir").value,
+        alamat: document.getElementById("alamatPelamar").value,
+        pendidikan: document.getElementById("pendidikan").value,
+        email: document.getElementById("email").value,
+        telepon: document.getElementById("telepon").value,
+        sumberInfo: document.getElementById("sumberInfo").value,
+        tglInfo: document.getElementById("tglInfo").value,
+        kota: document.getElementById("kotaSurat").value
+      };
+
+      const type = emailTemplateType ? emailTemplateType.value : "ringkas";
+      let bodyText = "";
+
+      if (type === "formal") {
+        bodyText = `Dengan Hormat,
+
+Melalui email ini saya sampaikan ketertarikan saya untuk bisa bergabung di Perusahaan yang Bapak/Ibu pimpin, sebagai ${d.posisi}.
+
+Nama: ${d.nama}
+Tempat/Tgl. Lahir: ${d.tempat}, ${fmtTgl(d.tglLahir) || "(tgl lahir)"}
+Alamat: ${d.alamat}
+Pendidikan: ${d.pendidikan}
+Email: ${d.email}
+No Hp: ${d.telepon}
+
+bermaksud untuk melamar pekerjaan di perusahaan yang Bapak/Ibu pimpin.
+
+Bersama dengan email ini saya lampirkan CV dan beberapa berkas pendukung lainnya untuk dijadikan sebagai bahan pertimbangan Bapak/Ibu.
+
+Atas perhatian dan kesempatan yang diberikan saya ucapkan terima kasih.
+
+Hormat saya,
+${d.nama}`;
+      } else if (type === "v1") {
+        const tglI = fmtTgl(d.tglInfo) || "(tanggal)";
+        const sumberI = d.sumberInfo || "(sumber info)";
+        bodyText = `Perkenalkan saya ${d.nama}. Saya menuliskan email ini bermaksud untuk menyampaikan bahwa saya berkenan untuk bekerja sebagai ${d.posisi} seperti yang dibutuhkan oleh perusahaan ${d.pt} pada postingan di ${sumberI} tanggal ${tglI}.
+
+Adapun kualifikasi yang saya punyai seluruhnya memenuhi setiap aspek persyaratan. Saya memiliki basic kerja yang mumpuni, saya juga memiliki kegemaran belajar hal baru, saya juga suka mempelajari dan mudah beradaptasi dengan lingkungan baru.
+
+Saya percaya bahwa kemampuan dan pengetahuan saya akan memberikan dampak yang baik untuk perusahaan Anda.
+
+Adapun persyaratan yang sudah saya penuhi sebagaimana persyaratan yang perusahaan minta pada postingan ${sumberI} tersebut. Berikut saya telah melampirkan Curriculum Vitae (CV) dan Berkas Pendukung lainnya.
+
+Besar harapan saya untuk dapat bergabung dan diterima di ${d.pt}. Atas perhatiannya, saya ucapkan terima kasih.
+
+Hormat Saya,
+${d.nama}`;
+      } else if (type === "v2") {
+        const kotaX = d.kota || "(Kota)";
+        const tglI = fmtTgl(d.tglInfo) || "(tanggal)";
+        const sumberI = d.sumberInfo || "(sumber info)";
+        const lampiran = getLampiran();
+        let lampiranText = "";
+        if (lampiran.length > 0) {
+          lampiran.forEach(item => { lampiranText += `- ${item}\n`; });
+        }
+
+        bodyText = `Kepada Yth Pimpinan HRD ${d.pt}
+Di ${kotaX}
+
+Dengan hormat,
+
+Perkenalkan nama saya ${d.nama} yang merupakan lulusan dari ${d.pendidikan || '(pendidikan)'}. Saya mempunyai ketertarikan tinggi untuk melamar posisi sebagai ${d.posisi} di ${d.pt}. Saya mendapatkan informasi lowongan kerja tersebut dari postingan di ${sumberI} pada tanggal ${tglI}.
+
+Saya memiliki pengetahuan yang memadai dan motivasi kerja yang tinggi. Saya mempunyai pengalaman dan kemauan untuk memberikan kontribusi terbaik di posisi yang saya lamar.
+
+Sebagai persyaratan dalam melamar kerja, berikut saya melampirkan CV dan pendukung lainnya yang dibutuhkan, termasuk:
+${lampiranText}
+Melalui pengalaman dan pendidikan saya, saya harap dapat menjadi pertimbangan untuk diterima. Terima kasih.
+
+Hormat saya,
+${d.nama}`;
+      } else {
+        bodyText = `Dengan Hormat
+Yth. Rekrutmen ${d.pt}
+
+Saya ${d.nama}, melampirkan berkas yang dibutuhkan untuk melamar sebagai ${d.posisi} pada ${d.pt}.
+Terima kasih atas perhatiannya.
+
+Hormat Saya,
+${d.nama}`;
+      }
+
+      const subject = encodeURIComponent(`Lamaran Pekerjaan - ${d.nama} - ${d.posisi}`);
+      const body = encodeURIComponent(bodyText);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    };
+  }
+
+  // ── Main View Switching Logic (2-Slide) ──────────
+  const mainTabBtns = document.querySelectorAll(".main-tab-btn");
+  const viewWrappers = document.querySelectorAll(".view-wrapper");
+  const tabsContainer = document.querySelector(".main-tabs-container");
+
+  // Check if tabs are scrollable and add class
+  function checkTabsScroll() {
+    if (tabsContainer) {
+      const isScrollable = tabsContainer.scrollWidth > tabsContainer.clientWidth;
+      const isAtEnd = tabsContainer.scrollLeft >= (tabsContainer.scrollWidth - tabsContainer.clientWidth - 10);
+      
+      if (isScrollable && !isAtEnd) {
+        tabsContainer.classList.add('has-scroll');
+      } else {
+        tabsContainer.classList.remove('has-scroll');
+      }
+    }
+  }
+
+  // Check on load and resize
+  if (tabsContainer) {
+    checkTabsScroll();
+    window.addEventListener('resize', checkTabsScroll);
+    tabsContainer.addEventListener('scroll', checkTabsScroll);
+  }
+
+  mainTabBtns.forEach(btn => {
+    btn.onclick = () => {
+      const targetView = btn.getAttribute("data-view");
+
+      mainTabBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      viewWrappers.forEach(vw => {
+        vw.classList.remove("active");
+        if (vw.id === `view-${targetView}`) vw.classList.add("active");
+      });
+
+      // Auto-scroll tab into view on mobile
+      if (tabsContainer && btn) {
+        const containerRect = tabsContainer.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        
+        // Calculate scroll position to center the button
+        const scrollLeft = btn.offsetLeft - (containerRect.width / 2) + (btnRect.width / 2);
+        
+        tabsContainer.scrollTo({
+          left: scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+
+      // Update visibility of extra info fields based on view/template
+      updateExtraInfoVisibility();
+
+      if (targetView === "email") {
+        updateEmailTemplate();
+      }
+    };
+  });
+
+  // ── Cookie Banner Logic ────────────────────────
+  const cookieBanner = document.getElementById("cookieBanner");
+  const cookieAccept = document.getElementById("cookieAccept");
+  const cookieReject = document.getElementById("cookieReject");
+  const cookieSettingsLink = document.getElementById("cookieSettingsLink");
+  const resetCookieBtn = document.getElementById("resetCookieBtn");
+
+  const COOKIE_KEY = "lamarsaya_cookie_consent";
+
+  function checkCookieConsent() {
+    const consent = localStorage.getItem(COOKIE_KEY);
+    if (!consent) {
+      setTimeout(() => {
+        if (cookieBanner) cookieBanner.style.display = "flex";
+      }, 1000);
+    }
+  }
+
+  if (cookieAccept) {
+    cookieAccept.onclick = () => {
+      localStorage.setItem(COOKIE_KEY, "accepted");
+      cookieBanner.style.opacity = "0";
+      setTimeout(() => cookieBanner.style.display = "none", 500);
+    };
+  }
+
+  if (cookieReject) {
+    cookieReject.onclick = () => {
+      localStorage.setItem(COOKIE_KEY, "rejected");
+      cookieBanner.style.opacity = "0";
+      setTimeout(() => cookieBanner.style.display = "none", 500);
+    };
+  }
+
+  if (cookieSettingsLink) {
+    cookieSettingsLink.onclick = (e) => {
+      e.preventDefault();
+      const settingsBtn = document.querySelector('.main-tab-btn[data-view="settings"]');
+      if (settingsBtn) settingsBtn.click();
+      cookieBanner.style.display = "none";
+    };
+  }
+
+  if (resetCookieBtn) {
+    resetCookieBtn.onclick = () => {
+      localStorage.removeItem(COOKIE_KEY);
+      alert("Pengaturan cookie telah direset. Halaman akan dimuat ulang.");
+      window.location.reload();
+    };
+  }
+
+  const clearAllDataBtn = document.getElementById("clearAllDataBtn");
+  if (clearAllDataBtn) {
+    clearAllDataBtn.onclick = async () => {
+      if (confirm("⚠️ Apakah Anda yakin ingin menghapus semua data tersimpan?\n\nIni akan menghapus:\n• Semua data form\n• Tanda tangan\n• File lampiran\n• Pengaturan\n\nData tidak dapat dikembalikan!")) {
+        try {
+          localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem(SIGNATURE_KEY);
+          localStorage.removeItem(SIGNATURE_MODE_KEY);
+          await clearFilesFromDB();
+          alert("✅ Semua data berhasil dihapus. Halaman akan dimuat ulang.");
+          window.location.reload();
+        } catch (e) {
+          alert("❌ Terjadi kesalahan saat menghapus data.");
+        }
+      }
+    };
+  }
+
+  checkCookieConsent();
+
+  // Restore signature dan files setelah semua element siap
+  setTimeout(async () => {
+    console.log("🚀 LamarSaya - Starting data restoration...");
+    console.log("📊 Browser info:", {
+      userAgent: navigator.userAgent,
+      indexedDB: !!window.indexedDB,
+      localStorage: !!window.localStorage
+    });
+    
+    restoreSignature();
+    await restoreFiles();
+    
+    console.log("✅ Data restoration complete");
+  }, 100);
+
+  // Expose debug functions to window for manual testing
+  window.LamarSayaDebug = {
+    async checkDB() {
+      console.log("🔍 Checking IndexedDB...");
+      try {
+        await initDB();
+        const files = await loadFilesFromDB();
+        console.log(`📂 Files in database: ${files.length}`);
+        files.forEach((f, i) => {
+          console.log(`  ${i + 1}. ${f.name} (${formatFileSize(f.size)})`);
+        });
+        return files;
+      } catch (e) {
+        console.error("❌ Error:", e);
+        return null;
+      }
+    },
+    
+    async clearDB() {
+      console.log("🗑️ Clearing database...");
+      try {
+        await clearFilesFromDB();
+        console.log("✅ Database cleared");
+        selectedFiles = [];
+        renderFileList();
+      } catch (e) {
+        console.error("❌ Error:", e);
+      }
+    },
+    
+    async resetDB() {
+      console.log("🔄 Resetting database...");
+      try {
+        indexedDB.deleteDatabase(DB_NAME);
+        console.log("✅ Database deleted. Refresh page to recreate.");
+      } catch (e) {
+        console.error("❌ Error:", e);
+      }
+    },
+    
+    getSelectedFiles() {
+      console.log(`📋 Selected files in memory: ${selectedFiles.length}`);
+      selectedFiles.forEach((f, i) => {
+        console.log(`  ${i + 1}. ${f.name} (${formatFileSize(f.size)})`);
+      });
+      return selectedFiles;
+    }
+  };
+  
+  console.log("💡 Debug tools available:");
+  console.log("  LamarSayaDebug.checkDB() - Check files in IndexedDB");
+  console.log("  LamarSayaDebug.clearDB() - Clear all files");
+  console.log("  LamarSayaDebug.resetDB() - Reset database");
+  console.log("  LamarSayaDebug.getSelectedFiles() - Check files in memory");
+})();
