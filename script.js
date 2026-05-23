@@ -247,7 +247,7 @@
     const emailTemplate = document.getElementById("emailTemplateType") ? document.getElementById("emailTemplateType").value : "";
     const isEmailView = document.querySelector(".main-tab-btn[data-view='email']") ? document.querySelector(".main-tab-btn[data-view='email']").classList.contains("active") : false;
 
-    if (templateSelect.value === "operatoraja" || (isEmailView && (emailTemplate === "v1" || emailTemplate === "v2"))) {
+    if (templateSelect.value === "operatoraja" || (isEmailView && (emailTemplate === "v1" || emailTemplate === "v2" || emailTemplate === "v3"))) {
       extraInfoLowongan.style.display = "block";
     } else {
       extraInfoLowongan.style.display = "none";
@@ -1037,6 +1037,42 @@
       </div>`;
 
       if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
+    } else if (type === "v3") {
+      // V3: Format Media Sosial
+      const sumberI = d.sumberInfo || "sosial media";
+      const iden = [
+        ["Nama", d.nama],
+        ["Tempat, Tanggal lahir", `${d.tempat}, ${fmtTgl(d.tglLahir) || "(tgl lahir)"}`],
+        ["Pendidikan", d.pendidikan],
+        ["Alamat", d.alamat],
+        ["No.hp", d.telepon],
+        ["Email", d.email]
+      ];
+
+      let tableHtml = `<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: none; font-family: Arial, sans-serif; margin: 20px 0; width: 100%; max-width: 600px;">`;
+      iden.forEach(row => {
+        tableHtml += `<tr>
+          <td style="padding-right: 15px; padding-bottom: 6px; font-weight: bold; color: #000; white-space: nowrap; width: 150px; vertical-align: top;">${row[0]}</td>
+          <td style="padding-right: 10px; padding-bottom: 6px; vertical-align: top; width: 10px;">:</td>
+          <td style="padding-bottom: 6px; color: #333; vertical-align: top; word-break: break-word;">${row[1]}</td>
+        </tr>`;
+      });
+      tableHtml += `</table>`;
+
+      emailBody = `<p style="margin:0 0 15px 0;">Kepada Yth,<br>Bapak / Ibu HRD Personalia<br>Di Tempat</p>
+      <p style="margin:0 0 15px 0;">Dengan hormat,</p>
+      <p style="margin:0 0 15px 0;">Kasih saya kesempatan untuk mengikuti tahapan recruitment di perusahaan yang bapak/ibu pimpin.</p>
+      <p style="margin:0 0 15px 0;">Berdasarkan informasi yang saya dapat dari <b>${sumberI}</b>, perusahaan Bapak/ibu sedang membuka lowongan untuk <b>${d.posisi}</b>, maka perkenalkan saya :</p>
+      ${tableHtml}
+      <p style="margin:15px 0;">Bermaksud mengajukan permohonan pekerjaan di perusahaan yang Bapak/ibu pimpin.</p>
+      <p style="margin:15px 0;">Bersama email ini saya juga lampirkan CV dan data-data pendukung lainnya yang bisa Bapak/ibu jadikan pertimbangan.</p>
+      <p style="margin:15px 0;">Terima kasih telah membaca dan mempertimbangkan saya untuk bisa bergabung di perusahaan Bapak/ibu terimakasih.</p>
+      <div style="margin-top:30px;">
+        <p style="margin:0;">Hormat saya</p>
+        <p style="margin:5px 0 0 0;"><b>${d.nama}</b></p>
+      </div>`;
+
+      if (emailPreviewBox) emailPreviewBox.innerHTML = emailBody;
     } else {
       // Default: Ringkas
       emailBody = `<p>Dengan Hormat</p>
@@ -1172,6 +1208,33 @@ ${lampiranText}
 Melalui pengalaman dan pendidikan saya, saya harap dapat menjadi pertimbangan untuk diterima. Terima kasih.
 
 Hormat saya,
+${d.nama}`;
+      } else if (type === "v3") {
+        const sumberI = d.sumberInfo || "sosial media";
+        bodyText = `Kepada Yth,
+Bapak / Ibu HRD Personalia
+Di Tempat
+
+Dengan hormat,
+
+Kasih saya kesempatan untuk mengikuti tahapan recruitment di perusahaan yang bapak/ibu pimpin.
+
+Berdasarkan informasi yang saya dapat dari ${sumberI}, perusahaan Bapak/ibu sedang membuka lowongan untuk ${d.posisi}, maka perkenalkan saya :
+
+Nama : ${d.nama}
+Tempat, Tanggal lahir : ${d.tempat}, ${fmtTgl(d.tglLahir) || "(tgl lahir)"}
+Pendidikan : ${d.pendidikan}
+Alamat : ${d.alamat}
+No.hp : ${d.telepon}
+Email : ${d.email}
+
+Bermaksud mengajukan permohonan pekerjaan di perusahaan yang Bapak/ibu pimpin.
+
+Bersama email ini saya juga lampirkan CV dan data-data pendukung lainnya yang bisa Bapak/ibu jadikan pertimbangan.
+
+Terima kasih telah membaca dan mempertimbangkan saya untuk bisa bergabung di perusahaan Bapak/ibu terimakasih.
+
+Hormat saya
 ${d.nama}`;
       } else {
         bodyText = `Dengan Hormat
