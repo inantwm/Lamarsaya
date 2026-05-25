@@ -313,7 +313,7 @@
     let preview = "";
     
     if (!useCustomFilenameCheckbox.checked) {
-      preview = `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+      preview = `Lamaran Pekerjaan - ${nama} - ${pt} - ${posisi}.pdf`;
     } else {
       const format = filenameFormatSelect.value;
       
