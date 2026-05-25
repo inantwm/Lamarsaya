@@ -319,7 +319,7 @@
       
       switch(format) {
         case "default":
-          preview = `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+          preview = `Lamaran Pekerjaan - ${nama} - ${pt} - ${posisi}.pdf`;
           break;
         case "nama-posisi-pt":
           preview = `${nama} - ${posisi} - ${pt}.pdf`;
