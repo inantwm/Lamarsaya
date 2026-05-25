@@ -33,6 +33,9 @@
     { id: "compDpi", type: "text" },
     { id: "compQuality", type: "text" },
     { id: "useSaveDialog", type: "checkbox" },
+    { id: "useCustomFilename", type: "checkbox" },
+    { id: "filenameFormat", type: "select" },
+    { id: "customFilenameText", type: "text" },
   ];
 
   function saveFormData() {
@@ -275,6 +278,114 @@
 
   compressPdfCheckbox.addEventListener("change", updateCompressionUI);
   updateCompressionUI();
+
+  // ── Custom Filename Logic UI ───────────────
+  const useCustomFilenameCheckbox = document.getElementById("useCustomFilename");
+  const customFilenameOptions = document.getElementById("customFilenameOptions");
+  const filenameFormatSelect = document.getElementById("filenameFormat");
+  const customFilenameInput = document.getElementById("customFilenameInput");
+  const customFilenameText = document.getElementById("customFilenameText");
+  const filenamePreview = document.getElementById("filenamePreview");
+
+  function updateCustomFilenameUI() {
+    if (useCustomFilenameCheckbox.checked) {
+      customFilenameOptions.style.display = "block";
+      updateFilenamePreview();
+    } else {
+      customFilenameOptions.style.display = "none";
+    }
+  }
+
+  function updateFilenameFormatUI() {
+    if (filenameFormatSelect.value === "custom") {
+      customFilenameInput.style.display = "block";
+    } else {
+      customFilenameInput.style.display = "none";
+    }
+    updateFilenamePreview();
+  }
+
+  function updateFilenamePreview() {
+    const nama = document.getElementById("namaPelamar").value || "Nama";
+    const posisi = document.getElementById("posisi").value || "Posisi";
+    const pt = document.getElementById("namaPT").value || "Perusahaan";
+    
+    let preview = "";
+    
+    if (!useCustomFilenameCheckbox.checked) {
+      preview = `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+    } else {
+      const format = filenameFormatSelect.value;
+      
+      switch(format) {
+        case "default":
+          preview = `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+          break;
+        case "nama-posisi-pt":
+          preview = `${nama} - ${posisi} - ${pt}.pdf`;
+          break;
+        case "posisi-nama":
+          preview = `${posisi} - ${nama}.pdf`;
+          break;
+        case "pt-posisi-nama":
+          preview = `${pt} - ${posisi} - ${nama}.pdf`;
+          break;
+        case "nama-pt":
+          preview = `${nama} - ${pt}.pdf`;
+          break;
+        case "custom":
+          const customName = customFilenameText.value.trim();
+          preview = customName ? `${customName}.pdf` : "Nama_File_Kustom.pdf";
+          break;
+        default:
+          preview = `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+      }
+    }
+    
+    filenamePreview.textContent = preview;
+  }
+
+  function getFilename() {
+    const nama = document.getElementById("namaPelamar").value || "Nama";
+    const posisi = document.getElementById("posisi").value || "Posisi";
+    const pt = document.getElementById("namaPT").value || "Perusahaan";
+    
+    if (!useCustomFilenameCheckbox.checked) {
+      return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+    }
+    
+    const format = filenameFormatSelect.value;
+    
+    switch(format) {
+      case "default":
+        return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+      case "nama-posisi-pt":
+        return `${nama} - ${posisi} - ${pt}.pdf`;
+      case "posisi-nama":
+        return `${posisi} - ${nama}.pdf`;
+      case "pt-posisi-nama":
+        return `${pt} - ${posisi} - ${nama}.pdf`;
+      case "nama-pt":
+        return `${nama} - ${pt}.pdf`;
+      case "custom":
+        const customName = customFilenameText.value.trim();
+        return customName ? `${customName}.pdf` : `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+      default:
+        return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+    }
+  }
+
+  useCustomFilenameCheckbox.addEventListener("change", updateCustomFilenameUI);
+  filenameFormatSelect.addEventListener("change", updateFilenameFormatUI);
+  customFilenameText.addEventListener("input", updateFilenamePreview);
+  
+  // Update preview when relevant fields change
+  document.getElementById("namaPelamar").addEventListener("input", updateFilenamePreview);
+  document.getElementById("posisi").addEventListener("input", updateFilenamePreview);
+  document.getElementById("namaPT").addEventListener("input", updateFilenamePreview);
+  
+  updateCustomFilenameUI();
+  updateFilenameFormatUI();
 
   // ── IndexedDB Setup for File Storage ───────────────
   const DB_NAME = "LamarSayaDB";
@@ -898,7 +1009,7 @@
 
       const finalBytes = await master.save({ useObjectStreams: true });
       const blob = new Blob([finalBytes], { type: "application/pdf" });
-      const fileName = `Lamaran Pekerjaan_${d.nama}_${d.pt}_${d.posisi}.pdf`;
+      const fileName = getFilename();
 
       const usePicker = document.getElementById("useSaveDialog").checked;
 
