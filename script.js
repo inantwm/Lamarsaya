@@ -313,7 +313,7 @@
     let preview = "";
     
     if (!useCustomFilenameCheckbox.checked) {
-      preview = `Lamaran Pekerjaan - ${nama} - ${pt} - ${posisi}.pdf`;
+      preview = `Lamaran Pekerjaan_${nama}_${pt}_${posisi}.pdf`;
     } else {
       const format = filenameFormatSelect.value;
       
@@ -351,14 +351,14 @@
     const pt = document.getElementById("namaPT").value || "Perusahaan";
     
     if (!useCustomFilenameCheckbox.checked) {
-      return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+      return `Lamaran Pekerjaan_${nama}_${pt}_${posisi}.pdf`;
     }
     
     const format = filenameFormatSelect.value;
     
     switch(format) {
       case "default":
-        return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+        return `Lamaran Pekerjaan_${nama}_${pt}_${posisi}.pdf`;
       case "nama-posisi-pt":
         return `${nama} - ${posisi} - ${pt}.pdf`;
       case "posisi-nama":
@@ -369,9 +369,9 @@
         return `${nama} - ${pt}.pdf`;
       case "custom":
         const customName = customFilenameText.value.trim();
-        return customName ? `${customName}.pdf` : `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+        return customName ? `${customName}.pdf` : `Lamaran Pekerjaan_${nama}_${pt}_${posisi}.pdf`;
       default:
-        return `Lamaran Pekerjaan - ${nama} - ${posisi}.pdf`;
+        return `Lamaran Pekerjaan_${nama}_${pt}_${posisi}.pdf`;
     }
   }
 
