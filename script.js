@@ -36,6 +36,8 @@
     { id: "useCustomFilename", type: "checkbox" },
     { id: "filenameFormat", type: "select" },
     { id: "customFilenameText", type: "text" },
+    { id: "useCustomEmailSubject", type: "checkbox" },
+    { id: "customEmailSubjectText", type: "text" },
   ];
 
   function saveFormData() {
@@ -386,6 +388,65 @@
   
   updateCustomFilenameUI();
   updateFilenameFormatUI();
+
+  // ── Custom Email Subject Logic UI ───────────────
+  const useCustomEmailSubjectCheckbox = document.getElementById("useCustomEmailSubject");
+  const customEmailSubjectInput = document.getElementById("customEmailSubjectInput");
+  const customEmailSubjectText = document.getElementById("customEmailSubjectText");
+  const emailSubjectPreview = document.getElementById("emailSubjectPreview");
+
+  function updateCustomEmailSubjectUI() {
+    if (useCustomEmailSubjectCheckbox && useCustomEmailSubjectCheckbox.checked) {
+      customEmailSubjectInput.style.display = "block";
+      updateEmailSubjectPreview();
+    } else {
+      if (customEmailSubjectInput) customEmailSubjectInput.style.display = "none";
+      updateEmailSubjectPreview();
+    }
+  }
+
+  function updateEmailSubjectPreview() {
+    const nama = document.getElementById("namaPelamar").value || "Nama";
+    const posisi = document.getElementById("posisi").value || "Posisi";
+    
+    let preview = "";
+    
+    if (!useCustomEmailSubjectCheckbox || !useCustomEmailSubjectCheckbox.checked) {
+      preview = `Lamaran Pekerjaan - ${nama} - ${posisi}`;
+    } else {
+      const customSubject = customEmailSubjectText.value.trim();
+      preview = customSubject ? customSubject : `Lamaran Pekerjaan - ${nama} - ${posisi}`;
+    }
+    
+    if (emailSubjectPreview) {
+      emailSubjectPreview.textContent = preview;
+    }
+  }
+
+  function getEmailSubject() {
+    const nama = document.getElementById("namaPelamar").value || "Nama";
+    const posisi = document.getElementById("posisi").value || "Posisi";
+    
+    if (!useCustomEmailSubjectCheckbox || !useCustomEmailSubjectCheckbox.checked) {
+      return `Lamaran Pekerjaan - ${nama} - ${posisi}`;
+    }
+    
+    const customSubject = customEmailSubjectText.value.trim();
+    return customSubject ? customSubject : `Lamaran Pekerjaan - ${nama} - ${posisi}`;
+  }
+
+  if (useCustomEmailSubjectCheckbox) {
+    useCustomEmailSubjectCheckbox.addEventListener("change", updateCustomEmailSubjectUI);
+  }
+  if (customEmailSubjectText) {
+    customEmailSubjectText.addEventListener("input", updateEmailSubjectPreview);
+  }
+  
+  // Update preview when relevant fields change
+  document.getElementById("namaPelamar").addEventListener("input", updateEmailSubjectPreview);
+  document.getElementById("posisi").addEventListener("input", updateEmailSubjectPreview);
+  
+  updateCustomEmailSubjectUI();
 
   // ── IndexedDB Setup for File Storage ───────────────
   const DB_NAME = "LamarSayaDB";
@@ -1358,7 +1419,7 @@ Hormat Saya,
 ${d.nama}`;
       }
 
-      const subject = encodeURIComponent(`Lamaran Pekerjaan - ${d.nama} - ${d.posisi}`);
+      const subject = encodeURIComponent(getEmailSubject());
       const body = encodeURIComponent(bodyText);
       window.location.href = `mailto:?subject=${subject}&body=${body}`;
     };
