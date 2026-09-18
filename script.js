@@ -1557,6 +1557,45 @@ ${d.nama}`;
 
   checkCookieConsent();
 
+  // ── Info Button & Popup Logic ────────────────────────
+  const infoButton = document.getElementById("infoButton");
+  const infoPopup = document.getElementById("infoPopup");
+  const infoCloseBtn = document.getElementById("infoCloseBtn");
+
+  if (infoButton && infoPopup) {
+    infoButton.onclick = () => {
+      infoPopup.classList.add("active");
+      // Prevent body scroll when popup is open
+      document.body.style.overflow = "hidden";
+    };
+  }
+
+  if (infoCloseBtn && infoPopup) {
+    infoCloseBtn.onclick = () => {
+      infoPopup.classList.remove("active");
+      // Restore body scroll
+      document.body.style.overflow = "";
+    };
+  }
+
+  // Close popup when clicking outside
+  if (infoPopup) {
+    infoPopup.onclick = (e) => {
+      if (e.target === infoPopup) {
+        infoPopup.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+    };
+  }
+
+  // Close popup with ESC key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && infoPopup && infoPopup.classList.contains("active")) {
+      infoPopup.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  });
+
   // Restore signature dan files setelah semua element siap
   setTimeout(async () => {
     console.log("🚀 LamarSaya - Starting data restoration...");

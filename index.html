@@ -41,6 +41,15 @@
         </li>
       </ul>
 
+      <!-- Info Button -->
+      <button class="info-button" id="infoButton" aria-label="Petunjuk penggunaan">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+      </button>
+
       <!-- Hamburger (mobile only) -->
       <button class="nav-hamburger" id="navHamburger" aria-label="Buka menu">
         <span></span><span></span><span></span>
@@ -508,6 +517,76 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Popup -->
+  <div id="infoPopup" class="info-popup">
+    <div class="info-popup-content">
+      <div class="info-popup-header">
+        <h3>📖 Petunjuk Penggunaan</h3>
+        <button class="info-close-btn" id="infoCloseBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="info-popup-body">
+        <div class="info-section">
+          <h4>🚀 Cara Menggunakan LamarSaya</h4>
+          <ol>
+            <li>
+              <strong>Isi Data Pribadi</strong>
+              <p>Masukkan informasi lengkap Anda seperti nama, tempat/tanggal lahir, pendidikan, alamat, email, dan nomor telepon.</p>
+            </li>
+            <li>
+              <strong>Detail Perusahaan & Tanda Tangan</strong>
+              <p>Isi nama perusahaan yang dilamar, posisi yang diinginkan, dan buat tanda tangan digital dengan menggambar atau upload foto tanda tangan.</p>
+            </li>
+            <li>
+              <strong>Pilih Lampiran</strong>
+              <p>Centang berkas yang ingin dilampirkan (CV, Pas Foto, SKCK) dan tambahkan file pendukung lainnya.</p>
+            </li>
+            <li>
+              <strong>Preview & Download</strong>
+              <p>Klik tombol "Preview" untuk melihat hasil surat, lalu klik "Download PDF" untuk menyimpan.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="info-section">
+          <h4>✨ Fitur Unggulan</h4>
+          <ul>
+            <li><strong>💾 Auto-Save:</strong> Data Anda tersimpan otomatis di browser (termasuk tanda tangan dan file lampiran).</li>
+            <li><strong>📄 Template Email:</strong> Buka tab "Isi Email" untuk mendapatkan template email lamaran yang siap pakai.</li>
+            <li><strong>🗜️ Kompres PDF:</strong> Kurangi ukuran file PDF dengan fitur kompresi di bagian Lampiran.</li>
+            <li><strong>📱 PWA Ready:</strong> Install aplikasi ini di perangkat Anda untuk akses offline.</li>
+            <li><strong>🎨 Kustomisasi:</strong> Pilih gaya bahasa surat dan format nama file sesuai kebutuhan.</li>
+          </ul>
+        </div>
+
+        <div class="info-section">
+          <h4>💡 Tips & Trik</h4>
+          <ul>
+            <li>Gunakan foto tanda tangan dengan latar belakang transparan (PNG) untuk hasil terbaik.</li>
+            <li>Urutan file yang diupload akan mempengaruhi urutan tampilan di PDF.</li>
+            <li>Aktifkan fitur "Dialog Simpan" di Pengaturan untuk memilih lokasi penyimpanan file.</li>
+            <li>Data form dan file tersimpan di browser, tidak ada yang dikirim ke server.</li>
+          </ul>
+        </div>
+
+        <div class="info-section">
+          <h4>❓ Bantuan</h4>
+          <p>Jika mengalami masalah:</p>
+          <ul>
+            <li>Refresh halaman jika ada error</li>
+            <li>Hapus data tersimpan di menu Pengaturan jika ingin mulai dari awal</li>
+            <li>Pastikan browser Anda mendukung IndexedDB untuk fitur penyimpanan file</li>
+          </ul>
         </div>
       </div>
     </div>
