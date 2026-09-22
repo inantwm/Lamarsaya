@@ -6,7 +6,7 @@
 class HermesBackendClient {
   constructor(config = {}) {
     this.apiKey = config.apiKey || localStorage.getItem('hermes_api_key') || '';
-    this.baseURL = config.baseURL || 'https://api.lamarsaya.vercel.app';
+    this.baseURL = config.baseURL || 'https://lamarsaya.vercel.app';
     this.version = 'v1';
     this.timeout = config.timeout || 30000;
     
@@ -44,7 +44,8 @@ class HermesBackendClient {
    * Make HTTP Request
    */
   async request(endpoint, options = {}) {
-    const url = `${this.baseURL}/api/${this.version}${endpoint}`;
+    // Fix: Use correct base URL without version for this deployment
+    const url = `${this.baseURL}/api${endpoint}`;
     
     const headers = {
       'Content-Type': 'application/json',
