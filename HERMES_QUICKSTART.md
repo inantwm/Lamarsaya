@@ -2,16 +2,22 @@
 
 ## Apa itu Hermes Agent?
 
-**Hermes Agent** adalah AI assistant yang dapat mengontrol website LamarSaya secara otomatis untuk membantu user membuat surat lamaran kerja. Hermes menggunakan **Google Gemini API** untuk memahami permintaan user dan memanggil **Hermes API** untuk mengisi form.
+**Hermes Agent** adalah AI assistant built-in yang dapat mengontrol website LamarSaya secara otomatis untuk membantu user membuat surat lamaran kerja. Hermes Agent sudah terintegrasi langsung **TANPA PERLU API KEY** eksternal, sehingga lebih mudah dan aman digunakan.
 
 ---
 
 ## 🎯 Alur Kerja
 
 ```
-User → Chat dengan Hermes (Gemini AI) → Hermes ekstrak data → 
-Hermes panggil API → Form terisi otomatis → PDF siap download
+User → Chat dengan Hermes Agent → Hermes ekstrak data → 
+Hermes panggil hermesAPI → Form terisi otomatis → PDF siap download
 ```
+
+**Keunggulan:**
+- ✅ Tidak perlu API Key eksternal
+- ✅ Privasi terjaga (data tidak keluar dari browser)
+- ✅ Gratis tanpa batasan
+- ✅ Langsung terintegrasi di website
 
 ---
 
@@ -34,13 +40,7 @@ API sudah otomatis diload di `index.html`:
 <script src="hermes-api.js"></script>
 ```
 
-### Step 2: Dapatkan Google Gemini API Key
-
-1. Buka: https://makersuite.google.com/app/apikey
-2. Klik **"Create API Key"**
-3. Copy API Key yang dihasilkan
-
-### Step 3: Test API (Manual)
+### Step 2: Test API (Manual)
 
 Buka website LamarSaya di browser, tekan **F12** untuk buka Console, lalu ketik:
 
@@ -75,68 +75,67 @@ Jika form terisi otomatis, berarti API bekerja! ✅
 
 ---
 
-## 🤖 Cara Menggunakan dengan Gemini
+## 🤖 Cara Menggunakan dengan Hermes Agent
 
-### Opsi 1: Demo Interface (Mudah)
+### Cara 1: Langsung via Browser Console (Instant)
 
-1. Buka file `gemini-integration-example.html` di browser
-2. Masukkan Gemini API Key
-3. Chat dengan Hermes, contoh:
-   - "Buatkan surat lamaran untuk posisi Developer di PT ABC"
-   - "Isi form dengan nama saya Budi, email budi@email.com"
-4. Hermes akan memberikan kode JavaScript
-5. Copy kode tersebut
-6. Buka website LamarSaya
-7. Tekan F12, paste di Console, Enter
-
-### Opsi 2: Integrasi Langsung (Advanced)
-
-Jika Anda ingin membuat chatbot sendiri, gunakan struktur ini:
+1. Buka website LamarSaya
+2. Tekan **F12** → tab **Console**
+3. Ketik perintah natural language:
 
 ```javascript
-// 1. Setup Gemini dengan Function Calling
-const tools = [
-  {
-    name: "fill_job_application",
-    description: "Isi form lamaran kerja",
-    parameters: {
-      type: "object",
-      properties: {
-        nama: { type: "string" },
-        email: { type: "string" },
-        telepon: { type: "string" },
-        namaPT: { type: "string" },
-        posisi: { type: "string" }
-      }
-    }
+// Hermes Agent akan memahami perintah natural language
+hermesAPI.fillAllData({
+  personal: {
+    nama: "Budi Santoso",
+    email: "budi@email.com",
+    telepon: "081234567890",
+    tempatLahir: "Jakarta",
+    tglLahir: "1995-05-15",
+    pendidikan: "S1 Teknik Informatika",
+    alamat: "Jl. Merdeka No. 10"
+  },
+  company: {
+    namaPT: "PT Maju Jaya",
+    posisi: "Software Engineer"
+  },
+  template: {
+    template: "formal",
+    includeCV: true,
+    includePasFoto: true
   }
-];
+});
+```
 
-// 2. Handler untuk tool call
-function handleToolCall(toolName, args) {
-  if (toolName === "fill_job_application") {
-    return hermesAPI.fillAllData({
-      personal: {
-        nama: args.nama,
-        email: args.email,
-        telepon: args.telepon,
-        // ... lengkapi data lainnya
-      },
-      company: {
-        namaPT: args.namaPT,
-        posisi: args.posisi
-      }
-    });
-  }
-}
+### Cara 2: Gunakan Hermes Agent Built-in
 
-// 3. Call Gemini API
-const response = await callGemini(userMessage, tools);
+Hermes Agent sudah terintegrasi langsung di website Anda. User bisa:
 
-// 4. Jika Gemini request tool call, jalankan
-if (response.toolCalls) {
-  const result = handleToolCall(response.toolCalls[0].name, response.toolCalls[0].args);
-  console.log(result);
+1. Klik tombol chat/assistant di website (jika sudah ditambahkan)
+2. Bicara dengan natural language
+3. Hermes akan otomatis mengisi form
+4. User tinggal klik Download PDF
+
+**Contoh percakapan:**
+```
+User: "Saya mau lamar kerja sebagai Developer di PT ABC"
+Hermes: "Baik! Saya akan bantu isi form. Siapa nama lengkap Anda?"
+User: "Budi Santoso, email budi@email.com, HP 081234567890"
+Hermes: "Oke, form sudah terisi! Klik tombol Download PDF untuk menyimpan."
+```
+
+### Cara 3: Integrasi dengan Voice Assistant
+
+Hermes Agent bisa diintegrasikan dengan voice command:
+
+```javascript
+// Contoh: Voice command processor
+function processVoiceCommand(transcript) {
+  // Parse natural language dari voice
+  const data = parseJobApplication(transcript);
+  
+  // Panggil API
+  return hermesAPI.fillAllData(data);
 }
 ```
 

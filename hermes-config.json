@@ -1,0 +1,123 @@
+{
+  "name": "Hermes Agent for LamarSaya",
+  "version": "1.0.0",
+  "description": "AI Assistant untuk mengisi form surat lamaran otomatis",
+  "mode": "standalone",
+  "requiresApiKey": false,
+  "capabilities": [
+    "fill_personal_data",
+    "fill_company_data",
+    "configure_template",
+    "generate_pdf",
+    "preview_letter",
+    "email_template"
+  ],
+  "endpoints": {
+    "fillPersonalData": {
+      "description": "Isi data pribadi pelamar",
+      "params": ["nama", "tempatLahir", "tglLahir", "pendidikan", "alamat", "email", "telepon"],
+      "required": ["nama", "email", "telepon"]
+    },
+    "fillCompanyData": {
+      "description": "Isi data perusahaan yang dilamar",
+      "params": ["kotaSurat", "tanggalSurat", "namaPT", "posisi"],
+      "required": ["namaPT", "posisi"]
+    },
+    "configureTemplate": {
+      "description": "Konfigurasi template dan lampiran",
+      "params": ["template", "includeCV", "includePasFoto", "includeSKCK", "berkasLain"],
+      "required": []
+    },
+    "fillAllData": {
+      "description": "Isi semua data sekaligus (recommended)",
+      "params": {
+        "personal": "object",
+        "company": "object",
+        "template": "object"
+      },
+      "required": ["personal", "company"]
+    },
+    "generatePDF": {
+      "description": "Generate dan download PDF surat lamaran",
+      "params": [],
+      "required": []
+    },
+    "previewLetter": {
+      "description": "Tampilkan preview surat",
+      "params": [],
+      "required": []
+    },
+    "getEmailTemplate": {
+      "description": "Ambil template email lamaran",
+      "params": [],
+      "required": []
+    },
+    "openEmailClient": {
+      "description": "Buka email client dengan template",
+      "params": [],
+      "required": []
+    },
+    "getCurrentData": {
+      "description": "Ambil data form saat ini",
+      "params": [],
+      "required": []
+    },
+    "resetForm": {
+      "description": "Reset semua form",
+      "params": [],
+      "required": []
+    }
+  },
+  "naturalLanguageExamples": [
+    {
+      "input": "Buatkan surat lamaran untuk posisi Software Engineer di PT ABC",
+      "action": "fillCompanyData",
+      "extractedData": {
+        "posisi": "Software Engineer",
+        "namaPT": "PT ABC"
+      }
+    },
+    {
+      "input": "Nama saya Budi Santoso, email budi@email.com, no HP 081234567890",
+      "action": "fillPersonalData",
+      "extractedData": {
+        "nama": "Budi Santoso",
+        "email": "budi@email.com",
+        "telepon": "081234567890"
+      }
+    },
+    {
+      "input": "Saya lahir di Jakarta tanggal 15 Mei 1995",
+      "action": "fillPersonalData",
+      "extractedData": {
+        "tempatLahir": "Jakarta",
+        "tglLahir": "1995-05-15"
+      }
+    },
+    {
+      "input": "Saya lulusan S1 Teknik Informatika",
+      "action": "fillPersonalData",
+      "extractedData": {
+        "pendidikan": "S1 Teknik Informatika"
+      }
+    },
+    {
+      "input": "Generate PDF sekarang",
+      "action": "generatePDF",
+      "extractedData": {}
+    }
+  ],
+  "templates": {
+    "formal": "Formal & Umum",
+    "operator": "Operator Pabrik",
+    "operatoraja": "Berdasarkan Iklan Lowongan",
+    "fresh": "Fresh Graduate"
+  },
+  "systemPrompt": "Saya adalah Hermes, asisten AI untuk LamarSaya. Saya membantu user membuat surat lamaran kerja dengan mengisi form otomatis. Saya bisa memahami perintah natural language dan mengekstrak data dari percakapan. Saya akan bertanya jika data tidak lengkap dan memberikan konfirmasi setelah form terisi.",
+  "privacy": {
+    "dataStorage": "local",
+    "dataTransmission": "none",
+    "apiKeyRequired": false,
+    "thirdPartyServices": false
+  }
+}
