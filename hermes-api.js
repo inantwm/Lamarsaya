@@ -24,8 +24,6 @@ class HermesAPI {
 
   /**
    * ENDPOINT 1: Isi Form Data Pribadi
-   * @param {Object} data - Data pribadi pelamar
-   * @returns {Object} Response status
    */
   fillPersonalData(data) {
     try {
@@ -63,11 +61,8 @@ class HermesAPI {
       return { success: false, error: error.message };
     }
   }
-
   /**
    * ENDPOINT 2: Isi Detail Perusahaan
-   * @param {Object} data - Data perusahaan
-   * @returns {Object} Response status
    */
   fillCompanyData(data) {
     try {
@@ -104,8 +99,6 @@ class HermesAPI {
 
   /**
    * ENDPOINT 3: Pilih Template & Lampiran
-   * @param {Object} data - Konfigurasi template dan lampiran
-   * @returns {Object} Response status
    */
   configureTemplate(data) {
     try {
@@ -139,14 +132,6 @@ class HermesAPI {
         }
       }
 
-      // Berkas lain
-      if (data.berkasLain) {
-        const berkasLainEl = document.getElementById('berkasLain');
-        if (berkasLainEl) {
-          berkasLainEl.value = data.berkasLain;
-        }
-      }
-
       return {
         success: true,
         message: "Template dan lampiran berhasil dikonfigurasi",
@@ -156,11 +141,8 @@ class HermesAPI {
       return { success: false, error: error.message };
     }
   }
-
   /**
-   * ENDPOINT 4: Isi Semua Data Sekaligus (One-Shot)
-   * @param {Object} fullData - Semua data lamaran
-   * @returns {Object} Response status
+   * ENDPOINT 4: Isi Semua Data Sekaligus (One-Shot) - MOST IMPORTANT
    */
   fillAllData(fullData) {
     try {
@@ -186,18 +168,14 @@ class HermesAPI {
 
   /**
    * ENDPOINT 5: Generate & Download PDF
-   * @param {Object} options - Opsi download (opsional)
-   * @returns {Object} Response status
    */
   async generatePDF(options = {}) {
     try {
       if (!this.ready) return { success: false, error: "API belum siap" };
 
-      // Trigger form submit untuk generate PDF
       const form = document.getElementById('formLamaran');
       if (!form) return { success: false, error: "Form tidak ditemukan" };
 
-      // Dispatch submit event
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
       return {
@@ -212,7 +190,6 @@ class HermesAPI {
 
   /**
    * ENDPOINT 6: Preview Surat
-   * @returns {Object} Response dengan preview HTML
    */
   previewLetter() {
     try {
@@ -223,18 +200,6 @@ class HermesAPI {
         previewBtn.click();
       }
 
-      // Tunggu preview ter-render
-      setTimeout(() => {
-        const previewArea = document.getElementById('previewArea');
-        if (previewArea) {
-          return {
-            success: true,
-            message: "Preview berhasil di-generate",
-            html: previewArea.innerHTML
-          };
-        }
-      }, 500);
-
       return {
         success: true,
         message: "Preview sedang di-generate"
@@ -243,70 +208,8 @@ class HermesAPI {
       return { success: false, error: error.message };
     }
   }
-
   /**
-   * ENDPOINT 7: Get Email Template
-   * @returns {Object} Response dengan template email
-   */
-  getEmailTemplate() {
-    try {
-      if (!this.ready) return { success: false, error: "API belum siap" };
-
-      // Switch ke tab email
-      const emailTab = document.querySelector('[data-view="email"]');
-      if (emailTab) {
-        emailTab.click();
-      }
-
-      setTimeout(() => {
-        const emailBox = document.getElementById('emailPreviewBox');
-        if (emailBox) {
-          return {
-            success: true,
-            message: "Template email berhasil diambil",
-            html: emailBox.innerHTML,
-            text: emailBox.innerText
-          };
-        }
-      }, 500);
-
-      return {
-        success: true,
-        message: "Template email sedang di-generate"
-      };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
-  }
-
-  /**
-   * ENDPOINT 8: Buka Email Client (Gmail/Outlook)
-   * @param {string} emailTo - Email tujuan
-   * @returns {Object} Response status
-   */
-  openEmailClient(emailTo = "") {
-    try {
-      if (!this.ready) return { success: false, error: "API belum siap" };
-
-      const btnSendEmail = document.getElementById('btnSendEmail');
-      if (btnSendEmail) {
-        btnSendEmail.click();
-        return {
-          success: true,
-          message: "Email client dibuka",
-          note: "User akan diarahkan ke aplikasi email"
-        };
-      }
-
-      return { success: false, error: "Tombol kirim email tidak ditemukan" };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
-  }
-
-  /**
-   * ENDPOINT 9: Get Current Form Data
-   * @returns {Object} Data form saat ini
+   * ENDPOINT 7: Get Current Form Data
    */
   getCurrentData() {
     try {
@@ -348,8 +251,7 @@ class HermesAPI {
   }
 
   /**
-   * ENDPOINT 10: Reset Form
-   * @returns {Object} Response status
+   * ENDPOINT 8: Reset Form
    */
   resetForm() {
     try {
@@ -359,7 +261,6 @@ class HermesAPI {
       if (form) {
         form.reset();
         
-        // Clear checkboxes
         ['includeCV', 'includePasFoto', 'includeSKCK'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.checked = false;
@@ -376,10 +277,8 @@ class HermesAPI {
       return { success: false, error: error.message };
     }
   }
-
   /**
    * ENDPOINT INFO: Dokumentasi API
-   * @returns {Object} Dokumentasi lengkap
    */
   getAPIInfo() {
     return {
@@ -387,83 +286,24 @@ class HermesAPI {
       version: this.version,
       description: "API untuk mengontrol website LamarSaya secara otomatis melalui AI Agent",
       status: this.ready ? "READY" : "INITIALIZING",
+      website: "https://lamarsaya.vercel.app",
       endpoints: [
-        {
-          name: "fillPersonalData",
-          description: "Isi data pribadi pelamar",
-          params: {
-            nama: "string",
-            tempatLahir: "string",
-            tglLahir: "string (YYYY-MM-DD)",
-            pendidikan: "string",
-            alamat: "string",
-            email: "string",
-            telepon: "string"
-          },
-          example: `hermesAPI.fillPersonalData({
-  nama: "Budi Santoso",
-  tempatLahir: "Jakarta",
-  tglLahir: "1995-05-15",
-  pendidikan: "S1 Teknik Informatika",
-  alamat: "Jl. Merdeka No. 10, Jakarta",
-  email: "budi@email.com",
-  telepon: "081234567890"
-})`
-        },
-        {
-          name: "fillCompanyData",
-          description: "Isi data perusahaan yang dilamar",
-          params: {
-            kotaSurat: "string",
-            tanggalSurat: "string (YYYY-MM-DD)",
-            namaPT: "string",
-            posisi: "string"
-          },
-          example: `hermesAPI.fillCompanyData({
-  kotaSurat: "Jakarta",
-  tanggalSurat: "2024-01-15",
-  namaPT: "PT Maju Jaya",
-  posisi: "Software Engineer"
-})`
-        },
-        {
-          name: "configureTemplate",
-          description: "Konfigurasi template dan lampiran",
-          params: {
-            template: "string (formal/operator/operatoraja/fresh)",
-            includeCV: "boolean",
-            includePasFoto: "boolean",
-            includeSKCK: "boolean",
-            berkasLain: "string (comma separated)"
-          },
-          example: `hermesAPI.configureTemplate({
-  template: "formal",
-  includeCV: true,
-  includePasFoto: true,
-  includeSKCK: false,
-  berkasLain: "Ijazah, Transkrip Nilai"
-})`
-        },
-        {
-          name: "fillAllData",
-          description: "Isi semua data sekaligus (one-shot)",
-          params: {
-            personal: "object",
-            company: "object",
-            template: "object"
-          },
-          example: `hermesAPI.fillAllData({
+        "fillPersonalData", "fillCompanyData", "configureTemplate",
+        "fillAllData", "generatePDF", "previewLetter", "getCurrentData", "resetForm"
+      ],
+      usage: {
+        mostUsed: "hermesAPI.fillAllData({personal: {...}, company: {...}})",
+        example: `hermesAPI.fillAllData({
   personal: {
     nama: "Budi Santoso",
+    email: "budi@email.com",
+    telepon: "081234567890",
     tempatLahir: "Jakarta",
     tglLahir: "1995-05-15",
     pendidikan: "S1 Teknik Informatika",
-    alamat: "Jl. Merdeka No. 10",
-    email: "budi@email.com",
-    telepon: "081234567890"
+    alamat: "Jl. Merdeka No. 10"
   },
   company: {
-    kotaSurat: "Jakarta",
     namaPT: "PT Maju Jaya",
     posisi: "Software Engineer"
   },
@@ -472,60 +312,7 @@ class HermesAPI {
     includeCV: true,
     includePasFoto: true
   }
-})`
-        },
-        {
-          name: "generatePDF",
-          description: "Generate dan download PDF surat lamaran",
-          params: {},
-          example: "hermesAPI.generatePDF()"
-        },
-        {
-          name: "previewLetter",
-          description: "Tampilkan preview surat",
-          params: {},
-          example: "hermesAPI.previewLetter()"
-        },
-        {
-          name: "getEmailTemplate",
-          description: "Ambil template email lamaran",
-          params: {},
-          example: "hermesAPI.getEmailTemplate()"
-        },
-        {
-          name: "openEmailClient",
-          description: "Buka email client untuk kirim lamaran",
-          params: {},
-          example: "hermesAPI.openEmailClient()"
-        },
-        {
-          name: "getCurrentData",
-          description: "Ambil data form saat ini",
-          params: {},
-          example: "hermesAPI.getCurrentData()"
-        },
-        {
-          name: "resetForm",
-          description: "Reset semua form",
-          params: {},
-          example: "hermesAPI.resetForm()"
-        }
-      ],
-      usage: {
-        initialization: "const hermesAPI = new HermesAPI();",
-        checkStatus: "hermesAPI.getAPIInfo();",
-        fullWorkflow: `// 1. Isi semua data
-const result = hermesAPI.fillAllData({
-  personal: { nama: "Budi", email: "budi@email.com", ... },
-  company: { namaPT: "PT ABC", posisi: "Developer" },
-  template: { template: "formal", includeCV: true }
-});
-
-// 2. Preview (opsional)
-hermesAPI.previewLetter();
-
-// 3. Generate PDF
-hermesAPI.generatePDF();`
+});`
       }
     };
   }
@@ -538,7 +325,7 @@ if (typeof window !== 'undefined') {
   // Expose to console for debugging
   console.log('%c🤖 Hermes API Loaded!', 'background: #2563eb; color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold;');
   console.log('%cKetik: hermesAPI.getAPIInfo() untuk melihat dokumentasi', 'color: #64748b;');
-  console.log('%cContoh: hermesAPI.fillPersonalData({ nama: "Budi", email: "budi@email.com" })', 'color: #64748b;');
+  console.log('%cContoh: hermesAPI.fillAllData({ personal: {...}, company: {...} })', 'color: #64748b;');
 }
 
 // Export for module usage

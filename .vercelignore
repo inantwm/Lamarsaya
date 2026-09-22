@@ -1,0 +1,14 @@
+# Vercel ignore file
+# Files to NOT deploy to Vercel
+
+# Documentation
+*.md
+!README.md
+
+# Git files
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
