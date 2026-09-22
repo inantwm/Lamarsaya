@@ -617,6 +617,110 @@
   
   <!-- Hermes Agent API - Simple Version -->
   <script src="hermes-simple.js"></script>
+  
+  <!-- Hermes Fallback - Inline untuk memastikan selalu tersedia -->
+  <script>
+    // Fallback jika file external tidak load
+    if (typeof hermesAPI === 'undefined') {
+      console.log('Loading Hermes API fallback...');
+      
+      window.hermesAPI = {
+        isLoaded: true,
+        version: '1.0.0-inline',
+        
+        getAPIInfo: function() {
+          return {
+            name: 'Hermes Inline API',
+            version: this.version,
+            status: 'loaded',
+            endpoints: ['fillPersonalData', 'fillCompanyData', 'fillAllData', 'getCurrentData'],
+            message: 'API berhasil dimuat (inline fallback)!'
+          };
+        },
+        
+        fillPersonalData: function(data) {
+          try {
+            if (data.nama) {
+              const field = document.getElementById('namaPelamar');
+              if (field) field.value = data.nama;
+            }
+            if (data.email) {
+              const field = document.getElementById('email');
+              if (field) field.value = data.email;
+            }
+            if (data.telepon) {
+              const field = document.getElementById('telepon');
+              if (field) field.value = data.telepon;
+            }
+            return { success: true, message: 'Data pribadi berhasil diisi', data: data };
+          } catch (error) {
+            return { success: false, error: error.message };
+          }
+        },
+        
+        fillCompanyData: function(data) {
+          try {
+            if (data.namaPT) {
+              const field = document.getElementById('namaPT');
+              if (field) field.value = data.namaPT;
+            }
+            if (data.posisi) {
+              const field = document.getElementById('posisi');
+              if (field) field.value = data.posisi;
+            }
+            return { success: true, message: 'Data perusahaan berhasil diisi', data: data };
+          } catch (error) {
+            return { success: false, error: error.message };
+          }
+        },
+        
+        fillAllData: function(data) {
+          try {
+            let results = {};
+            if (data.personal) results.personal = this.fillPersonalData(data.personal);
+            if (data.company) results.company = this.fillCompanyData(data.company);
+            return { success: true, message: 'Semua data berhasil diisi', results: results };
+          } catch (error) {
+            return { success: false, error: error.message };
+          }
+        },
+        
+        getCurrentData: function() {
+          try {
+            return {
+              success: true,
+              data: {
+                personal: {
+                  nama: document.getElementById('namaPelamar')?.value || '',
+                  email: document.getElementById('email')?.value || '',
+                  telepon: document.getElementById('telepon')?.value || ''
+                },
+                company: {
+                  namaPT: document.getElementById('namaPT')?.value || '',
+                  posisi: document.getElementById('posisi')?.value || ''
+                }
+              }
+            };
+          } catch (error) {
+            return { success: false, error: error.message };
+          }
+        }
+      };
+      
+      window.hermesBackend = {
+        healthCheck: function() {
+          return Promise.resolve({
+            status: 'ok',
+            version: '1.0.0-inline',
+            timestamp: new Date().toISOString(),
+            note: 'Inline fallback API'
+          });
+        }
+      };
+      
+      console.log('%c🚀 Hermes Inline API Loaded!', 'background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold;');
+    }
+  </script>
 
   <!-- PWA: Service Worker -->
   <script>
