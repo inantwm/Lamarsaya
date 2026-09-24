@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File to Base64 Converter - LamarSaya</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 800px;
+      width: 100%;
+      padding: 40px;
+    }
+    
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 2em;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    
+    .upload-area {
+      border: 3px dashed #667eea;
+      border-radius: 15px;
+      padding: 40px;
+      text-align: center;
+      background: #f8f9ff;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 20px;
+    }
+    
+    .upload-area:hover {
+      background: #f0f2ff;
+      border-color: #764ba2;
+    }
+    
+    .upload-area.dragover {
+      background: #e8ebff;
+      border-color: #5568d3;
+    }
+    
+    .upload-icon {
+      font-size: 4em;
+      margin-bottom: 10px;
+    }
+    
+    input[type="file"] {
+      display: none;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin: 10px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .file-info {
+      background: #f8f9ff;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      display: none;
+    }
+    
+    .file-info.show {
+      display: block;
+    }
+    
+    .file-info h3 {
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+    
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    
+    .info-label {
+      font-weight: 600;
+      color: #555;
+    }
+    
+    .info-value {
+      color: #777;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    
+    .alert {
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      display: none;
+    }
+    
+    .alert.show {
+      display: block;
+    }
+    
+    .alert.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .alert.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #999;
+      font-size: 0.9em;
+    }
+    
+    .footer a {
+      color: #667eea;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📦 File to Base64 Converter</h1>
+    <p class="subtitle">Convert file untuk Hermes API - LamarSaya</p>
+    
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📁</div>
+      <h3>Drop file di sini atau klik untuk pilih</h3>
+      <p>Support: PDF, JPG, PNG, DOC, DOCX</p>
+      <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+    </div>
+    
+    <div class="file-info" id="fileInfo">
+      <h3>📄 File Information</h3>
+      <div class="info-item">
+        <span class="info-label">Filename:</span>
+        <span class="info-value" id="fileName">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Size:</span>
+        <span class="info-value" id="fileSize">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Type:</span>
+        <span class="info-value" id="fileType">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Base64 Length:</span>
+        <span class="info-value" id="base64Length">-</span>
+      </div>
+    </div>
+    
+    <div class="alert" id="alert"></div>
+    
+    <textarea id="base64Output" placeholder="Base64 string akan muncul di sini..." readonly></textarea>
+    
+    <div class="actions">
+      <button id="copyBtn" disabled>📋 Copy Base64</button>
+      <button id="downloadBtn" disabled>💾 Download .txt</button>
+      <button id="testInjectBtn" disabled>🧪 Test Inject (Console)</button>
+      <button id="clearBtn">🗑️ Clear</button>
+    </div>
+    
+    <div class="footer">
+      <p>Untuk digunakan dengan <a href="https://lamarsaya.vercel.app" target="_blank">LamarSaya</a></p>
+      <p>Usage: <code>hermesAPI.injectFile(fileData)</code></p>
+    </div>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const base64Output = document.getElementById('base64Output');
+    const alert = document.getElementById('alert');
+    
+    let currentFileData = null;
+    
+    // Click to upload
+    uploadArea.addEventListener('click', () => {
+      fileInput.click();
+    });
+    
+    // Drag & drop
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+      }
+    });
+    
+    // Handle file
+    function handleFile(file) {
+      // Validate file size (10MB max)
+      if (file.size > 10 * 1024 * 1024) {
+        showAlert('File terlalu besar! Max 10MB.', 'error');
+        return;
+      }
+      
+      // Read file
+      const reader = new FileReader();
+      
+      reader.onloadstart = () => {
+        showAlert('Converting file...', 'success');
+      };
+      
+      reader.onload = (e) => {
+        const base64 = e.target.result;
+        
+        // Get mime type
+        const mimeType = file.type || 'application/octet-stream';
+        
+        // Store data
+        currentFileData = {
+          base64: base64,
+          filename: file.name,
+          type: mimeType
+        };
+        
+        // Update UI
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = formatBytes(file.size);
+        document.getElementById('fileType').textContent = mimeType;
+        document.getElementById('base64Length').textContent = base64.length.toLocaleString() + ' characters';
+        
+        fileInfo.classList.add('show');
+        base64Output.value = base64;
+        
+        // Enable buttons
+        document.getElementById('copyBtn').disabled = false;
+        document.getElementById('downloadBtn').disabled = false;
+        document.getElementById('testInjectBtn').disabled = false;
+        
+        showAlert('✅ File berhasil di-convert!', 'success');
+      };
+      
+      reader.onerror = () => {
+        showAlert('❌ Gagal membaca file!', 'error');
+      };
+      
+      reader.readAsDataURL(file);
+    }
+    
+    // Copy button
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      base64Output.select();
+      document.execCommand('copy');
+      showAlert('✅ Base64 copied to clipboard!', 'success');
+    });
+    
+    // Download button
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([base64Output.value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentFileData.filename.replace(/\.[^/.]+$/, '') + '_base64.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showAlert('✅ File downloaded!', 'success');
+    });
+    
+    // Test inject button
+    document.getElementById('testInjectBtn').addEventListener('click', () => {
+      if (!currentFileData) return;
+      
+      console.log('=== HERMES API TEST INJECT ===');
+      console.log('File Data:', {
+        filename: currentFileData.filename,
+        type: currentFileData.type,
+        base64Length: currentFileData.base64.length
+      });
+      console.log('\nCode to use in LamarSaya:');
+      console.log(`hermesAPI.injectFile(${JSON.stringify(currentFileData, null, 2)})`);
+      console.log('\nOr copy this:');
+      console.log(JSON.stringify(currentFileData));
+      
+      showAlert('✅ Check console untuk test data!', 'success');
+    });
+    
+    // Clear button
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      fileInput.value = '';
+      base64Output.value = '';
+      fileInfo.classList.remove('show');
+      currentFileData = null;
+      
+      document.getElementById('copyBtn').disabled = true;
+      document.getElementById('downloadBtn').disabled = true;
+      document.getElementById('testInjectBtn').disabled = true;
+      
+      alert.classList.remove('show');
+    });
+    
+    // Helper functions
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+    
+    function showAlert(message, type) {
+      alert.textContent = message;
+      alert.className = 'alert ' + type + ' show';
+      
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
