@@ -8,10 +8,9 @@ hermesAPI.getAPIInfo()
 
 ---
 
-## Fill Data & Download PDF
+## Fill Data dengan Template
 
 ```javascript
-// Step 1: Fill all data
 hermesAPI.fillAllData({
   personal: {
     nama: "John Doe",
@@ -22,11 +21,39 @@ hermesAPI.fillAllData({
   company: {
     namaPT: "PT Teknologi Maju",
     posisi: "Software Engineer"
-  }
+  },
+  template: "formal",        // formal | operator | operatoraja | fresh
+  emailTemplate: "ringkas"   // ringkas | formal | v1 | v2 | v3
 });
+```
 
-// Step 2: Download PDF
-hermesAPI.downloadPDF();
+---
+
+## Set Template Surat
+
+```javascript
+// Template options: formal, operator, operatoraja, fresh
+hermesAPI.setTemplate("formal");
+```
+
+---
+
+## Set Template Email
+
+```javascript
+// Template options: ringkas, formal, v1, v2, v3
+hermesAPI.setEmailTemplate("ringkas");
+```
+
+---
+
+## Get Email Content
+
+```javascript
+// Returns generated email subject & body
+const emailContent = await hermesAPI.getEmailContent();
+console.log(emailContent.data.subject);
+console.log(emailContent.data.text);
 ```
 
 ---
@@ -46,7 +73,7 @@ hermesAPI.injectFile({
 ## Complete Workflow (All-in-One)
 
 ```javascript
-hermesAPI.completeWorkflow({
+await hermesAPI.completeWorkflow({
   personal: {
     nama: "John Doe",
     email: "john@example.com",
@@ -55,21 +82,26 @@ hermesAPI.completeWorkflow({
   company: {
     namaPT: "PT Teknologi Maju",
     posisi: "Software Engineer"
-  }
+  },
+  template: "formal",
+  emailTemplate: "ringkas"
 }, "hr@perusahaan.com");
 ```
 
 **Ini akan:**
-1. Isi semua form
+1. Isi semua form + set template
 2. Download PDF (1 detik)
-3. Buka email client (3 detik)
+3. Buka email client dengan konten yang sudah di-generate (3 detik)
 
 ---
 
-## Get Current Data
+## Prepare Email (tanpa kirim)
 
 ```javascript
-hermesAPI.getCurrentData()
+// Hanya buka tab email dan copy konten
+const result = await hermesAPI.prepareEmail();
+console.log(result.data.subject);  // Subject email
+console.log(result.data.text);     // Body email
 ```
 
 ---
@@ -80,15 +112,35 @@ hermesAPI.getCurrentData()
 |----------|-------------|
 | `fillPersonalData(data)` | Isi data pribadi |
 | `fillCompanyData(data)` | Isi data perusahaan |
-| `fillAllData(data)` | Isi semua data |
+| `fillAllData(data)` | Isi semua data + template |
+| `setTemplate(name)` | Set template surat |
+| `setEmailTemplate(name)` | Set template email |
+| `getEmailContent()` | Ambil konten email yang di-generate |
 | `injectFile(fileData)` | Upload 1 file (base64) |
 | `injectFiles(filesArray)` | Upload multiple files |
 | `downloadPDF()` | Download PDF surat |
-| `prepareEmail()` | Buka tab email |
+| `prepareEmail()` | Buka tab email + copy konten |
 | `sendEmail(to, subject, body)` | Buka email client |
 | `completeWorkflow(data, emailTo)` | Semua otomatis |
 | `getCurrentData()` | Ambil data form |
 | `resetForm()` | Reset form |
+
+---
+
+## Template Options
+
+### Surat Lamaran
+- `formal` - Formal & Umum
+- `operator` - Operator Pabrik
+- `operatoraja` - Berdasarkan Iklan Lowongan
+- `fresh` - Fresh Graduate
+
+### Email
+- `ringkas` - Ringkas (Default)
+- `formal` - Formal (Detail)
+- `v1` - Versi 1 (Creative/Content)
+- `v2` - V2 (Operator/Pabrik)
+- `v3` - V3 (Media Sosial)
 
 ---
 

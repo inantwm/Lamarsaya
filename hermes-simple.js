@@ -7,7 +7,7 @@
 window.hermesAPI = {
   // Test if API is loaded
   isLoaded: true,
-  version: '2.0.0-full',
+  version: '2.1.0-template',
   
   // Get API info
   getAPIInfo: function() {
@@ -17,15 +17,22 @@ window.hermesAPI = {
       status: 'loaded',
       endpoints: [
         'fillPersonalData', 'fillCompanyData', 'fillAllData', 'getCurrentData',
+        'setTemplate', 'setEmailTemplate', 'getEmailContent',
         'injectFile', 'injectFiles', 'downloadPDF', 'prepareEmail', 'sendEmail',
         'completeWorkflow', 'resetForm'
       ],
       features: {
         autoFill: true,
+        templateControl: true,
+        emailTemplateControl: true,
         fileInjection: true,
         pdfDownload: true,
         emailIntegration: true,
         completeWorkflow: true
+      },
+      templates: {
+        letter: ['formal', 'operator', 'operatoraja', 'fresh'],
+        email: ['ringkas', 'formal', 'v1', 'v2', 'v3']
       },
       message: 'API berhasil dimuat dengan fitur lengkap!'
     };
@@ -106,6 +113,16 @@ window.hermesAPI = {
         results.company = this.fillCompanyData(data.company);
       }
       
+      // Set template if provided
+      if (data.template) {
+        results.template = this.setTemplate(data.template);
+      }
+      
+      // Set email template if provided
+      if (data.emailTemplate) {
+        results.emailTemplate = this.setEmailTemplate(data.emailTemplate);
+      }
+      
       return {
         success: true,
         message: 'Semua data berhasil diisi',
@@ -116,6 +133,116 @@ window.hermesAPI = {
         success: false,
         error: error.message
       };
+    }
+  },
+  
+  // Set letter template (formal, operator, operatoraja, fresh)
+  setTemplate: function(template) {
+    try {
+      const templateSelect = document.getElementById('template');
+      if (!templateSelect) {
+        throw new Error('Template select tidak ditemukan');
+      }
+      
+      const validTemplates = ['formal', 'operator', 'operatoraja', 'fresh'];
+      if (!validTemplates.includes(template)) {
+        throw new Error(`Template tidak valid. Pilihan: ${validTemplates.join(', ')}`);
+      }
+      
+      templateSelect.value = template;
+      
+      // Trigger change event
+      const event = new Event('change', { bubbles: true });
+      templateSelect.dispatchEvent(event);
+      
+      return {
+        success: true,
+        message: 'Template surat berhasil diset',
+        template: template
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Set email template (ringkas, formal, v1, v2, v3)
+  setEmailTemplate: function(template) {
+    try {
+      const templateSelect = document.getElementById('emailTemplateType');
+      if (!templateSelect) {
+        throw new Error('Email template select tidak ditemukan');
+      }
+      
+      const validTemplates = ['ringkas', 'formal', 'v1', 'v2', 'v3'];
+      if (!validTemplates.includes(template)) {
+        throw new Error(`Email template tidak valid. Pilihan: ${validTemplates.join(', ')}`);
+      }
+      
+      templateSelect.value = template;
+      
+      // Trigger change event
+      const event = new Event('change', { bubbles: true });
+      templateSelect.dispatchEvent(event);
+      
+      return {
+        success: true,
+        message: 'Template email berhasil diset',
+        template: template
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Get email content (generated text)
+  getEmailContent: function() {
+    try {
+      // Switch to email tab first
+      const emailTab = document.querySelector('[data-view="email"]');
+      if (emailTab) {
+        emailTab.click();
+      }
+      
+      // Wait for content to load
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const emailBox = document.getElementById('emailPreviewBox');
+          if (!emailBox) {
+            resolve({
+              success: false,
+              error: 'Email preview box tidak ditemukan'
+            });
+            return;
+          }
+          
+          const text = emailBox.innerText || emailBox.textContent;
+          const html = emailBox.innerHTML;
+          
+          // Also get subject
+          const subjectPreview = document.getElementById('emailSubjectPreview');
+          const subject = subjectPreview ? (subjectPreview.innerText || subjectPreview.textContent) : '';
+          
+          resolve({
+            success: true,
+            data: {
+              subject: subject.trim(),
+              text: text.trim(),
+              html: html
+            }
+          });
+        }, 500);
+      });
+    } catch (error) {
+      return Promise.resolve({
+        success: false,
+        error: error.message
+      });
     }
   },
   
@@ -279,8 +406,8 @@ window.hermesAPI = {
     }
   },
   
-  // Open email tab and copy email body
-  prepareEmail: function() {
+  // Open email tab and get email content
+  prepareEmail: async function() {
     try {
       // Switch to email tab
       const emailTab = document.querySelector('[data-view="email"]');
@@ -288,23 +415,25 @@ window.hermesAPI = {
         emailTab.click();
       }
       
-      // Wait a bit for tab to load
-      setTimeout(() => {
-        // Get email content
-        const emailBox = document.getElementById('emailPreviewBox');
-        if (emailBox) {
-          // Copy to clipboard
-          const text = emailBox.innerText || emailBox.textContent;
-          navigator.clipboard.writeText(text).then(() => {
-            console.log('Email content copied to clipboard');
-          });
-        }
-      }, 500);
+      // Get email content
+      const emailContent = await this.getEmailContent();
       
-      return {
-        success: true,
-        message: 'Email tab dibuka, konten akan di-copy ke clipboard'
-      };
+      if (emailContent.success) {
+        // Copy to clipboard
+        navigator.clipboard.writeText(emailContent.data.text).then(() => {
+          console.log('Email content copied to clipboard');
+        }).catch(err => {
+          console.warn('Failed to copy to clipboard:', err);
+        });
+        
+        return {
+          success: true,
+          message: 'Email tab dibuka, konten di-copy ke clipboard',
+          data: emailContent.data
+        };
+      }
+      
+      return emailContent;
     } catch (error) {
       return {
         success: false,
@@ -333,9 +462,9 @@ window.hermesAPI = {
   },
   
   // Complete workflow: fill data → download PDF → prepare email
-  completeWorkflow: function(data, emailTo) {
+  completeWorkflow: async function(data, emailTo, options = {}) {
     try {
-      // Step 1: Fill data
+      // Step 1: Fill data (including templates)
       const fillResult = this.fillAllData(data);
       if (!fillResult.success) {
         throw new Error('Gagal mengisi data: ' + fillResult.error);
@@ -347,19 +476,29 @@ window.hermesAPI = {
       }, 1000);
       
       // Step 3: Prepare email
-      if (emailTo) {
-        setTimeout(() => {
-          const currentData = this.getCurrentData();
-          const subject = `Lamaran Pekerjaan - ${currentData.data.personal.nama} - ${currentData.data.company.posisi}`;
-          const body = `Kepada Yth. HRD ${currentData.data.company.namaPT},\n\nTerlampir surat lamaran pekerjaan untuk posisi ${currentData.data.company.posisi}.\n\nTerima kasih.`;
-          this.sendEmail(emailTo, subject, body);
+      if (emailTo || options.prepareEmail) {
+        setTimeout(async () => {
+          const emailContent = await this.getEmailContent();
+          
+          if (emailTo && emailContent.success) {
+            // Open email client with generated content
+            this.sendEmail(
+              emailTo, 
+              emailContent.data.subject,
+              emailContent.data.text
+            );
+          }
         }, 3000);
       }
       
       return {
         success: true,
         message: 'Workflow lengkap dimulai (fill → PDF → email)',
-        steps: ['Data terisi', 'PDF akan diunduh dalam 1 detik', emailTo ? 'Email akan dibuka dalam 3 detik' : 'Email skip']
+        steps: [
+          'Data terisi (dengan template)',
+          'PDF akan diunduh dalam 1 detik',
+          emailTo ? 'Email akan dibuka dalam 3 detik' : (options.prepareEmail ? 'Email akan disiapkan dalam 3 detik' : 'Email skip')
+        ]
       };
     } catch (error) {
       return {
