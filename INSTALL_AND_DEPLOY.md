@@ -1,272 +1,263 @@
-# 🚀 Install Node.js & Deploy ke Vercel - Panduan Lengkap
+# 📚 LamarSaya - Dokumentasi Lengkap
 
-## Step 1: Install Node.js
+## 🎯 Quick Links
 
-### Download Node.js:
-1. Buka browser
-2. Kunjungi: https://nodejs.org/
-3. Download versi **LTS** (Long Term Support) - yang direkomendasikan
-4. File: `node-v20.x.x-x64.msi` (sekitar 30-40 MB)
-
-### Install Node.js:
-1. Double-click file installer `.msi` yang sudah didownload
-2. Klik **Next** → **Accept** → **Next** → **Next**
-3. **PENTING:** Centang opsi **"Add to PATH"**
-4. Klik **Install**
-5. Tunggu hingga selesai (~2-3 menit)
-6. Klik **Finish**
-
-### Verify Installation:
-Buka **Command Prompt** atau **PowerShell** baru, ketik:
-```bash
-node --version
-# Harus muncul: v20.x.x
-
-npm --version
-# Harus muncul: 10.x.x
-```
-
-**❗ PENTING:** Tutup dan buka ulang PowerShell/CMD setelah install!
+| Dokumen | Deskripsi |
+|---------|-----------|
+| [HERMES_QUICKSTART.md](./HERMES_QUICKSTART.md) | 🚀 Panduan cepat Hermes API |
+| [HERMES_FINAL_SUMMARY.md](./HERMES_FINAL_SUMMARY.md) | 📋 Summary lengkap semua fitur |
+| [HERMES_AGENT_GUIDE.md](./HERMES_AGENT_GUIDE.md) | 🤖 Panduan untuk AI Agent |
+| [FILE_TO_BASE64_GUIDE.md](./FILE_TO_BASE64_GUIDE.md) | 📦 Cara convert file ke base64 |
+| [file-to-base64-converter.html](./file-to-base64-converter.html) | 🛠️ Tool converter (buka di browser) |
 
 ---
 
-## Step 2: Install Vercel CLI
+## 🌐 Website
 
-Setelah Node.js terinstall, jalankan:
+**Production:** https://lamarsaya.vercel.app
 
-```bash
-npm install -g vercel
-```
-
-Tunggu hingga selesai (~1-2 menit)
-
-### Verify:
-```bash
-vercel --version
-# Harus muncul: Vercel CLI 33.x.x
-```
+**GitHub:** https://github.com/inantwm/Lamarsaya
 
 ---
 
-## Step 3: Login ke Vercel
+## ⚡ Quick Start
 
-```bash
-vercel login
+### 1. Buka Website
+```
+https://lamarsaya.vercel.app
 ```
 
-**Akan muncul pilihan:**
-```
-? Log in to Vercel
-❯ Continue with GitHub
-  Continue with GitLab  
-  Continue with Bitbucket
-  Continue with Email
-```
-
-**Pilih:** `Continue with GitHub` (tekan Enter)
-
-Browser akan terbuka → Klik **"Authorize Vercel"**
-
-Setelah authorized, kembali ke terminal:
-```
-✅ Success! You are now logged in.
-```
-
----
-
-## Step 4: Navigate ke Project
-
-```bash
-cd "d:\SEMUA PROJEK\lamaran"
-```
-
----
-
-## Step 5: Deploy!
-
-```bash
-vercel --prod
-```
-
-**Akan muncul pertanyaan:**
-
-### Question 1:
-```
-? Set up and deploy "d:\SEMUA PROJEK\lamaran"? [Y/n]
-```
-**Jawab:** `Y` (tekan Enter)
-
-### Question 2:
-```
-? Which scope do you want to deploy to?
-```
-**Jawab:** Pilih username/organization Anda (biasanya yang pertama)
-
-### Question 3:
-```
-? Link to existing project? [y/N]
-```
-**Jawab:** `Y` (jika project sudah ada) atau `N` (jika baru)
-
-### Question 4 (jika jawab Y):
-```
-? What's the name of your existing project?
-```
-**Jawab:** `Lamarsaya` atau nama project Anda
-
-### Question 5:
-```
-? In which directory is your code located?
-```
-**Jawab:** `.` (titik, artinya current directory) → Enter
-
----
-
-## Step 6: Tunggu Deploy
-
-Output akan seperti ini:
-```
-🔍  Inspect: https://vercel.com/your-username/lamarsaya/xxx [1s]
-✅  Production: https://lamarsaya.vercel.app [1m 23s]
-```
-
-**Deploy selesai!** 🎉
-
----
-
-## Step 7: Verify Deploy
-
-### Check di Browser:
-1. Buka: https://lamarsaya.vercel.app
-2. Tekan **Ctrl + F5** (hard refresh)
-3. Buka Console (F12)
-4. Ketik: `hermesBackend`
-5. **Harus muncul:** `HermesBackendClient {apiKey: '', baseURL: '...', ...}`
-6. **BUKAN:** `ReferenceError: hermesBackend is not defined`
-
-### Test Backend:
+### 2. Test API di Console
 ```javascript
-// Di console:
-await hermesBackend.healthCheck()
+// Cek API tersedia
+hermesAPI.getAPIInfo()
 
-// Expected output:
-// {
-//   status: "ok",
-//   version: "1.0.0",
-//   timestamp: "2024-01-20...",
-//   services: {...}
-// }
-```
-
-### Test Submit:
-```javascript
+// Fill data
 hermesAPI.fillAllData({
   personal: {
-    nama: "Test User",
-    email: "test@email.com",
+    nama: "John Doe",
+    email: "john@example.com",
     telepon: "08123456789"
   },
   company: {
-    namaPT: "PT Test",
-    posisi: "Developer"
-  }
+    namaPT: "PT Teknologi Maju",
+    posisi: "Software Engineer"
+  },
+  template: "formal",
+  emailTemplate: "ringkas"
+})
+```
+
+### 3. Complete Workflow
+```javascript
+await hermesAPI.completeWorkflow({
+  personal: { nama: "John", email: "john@email.com" },
+  company: { namaPT: "PT ABC", posisi: "Dev" },
+  template: "formal",
+  emailTemplate: "ringkas"
+}, "hr@abc.com");
+```
+
+---
+
+## 📦 Convert File ke Base64
+
+### Option 1: HTML Tool (Recommended)
+1. Buka `file-to-base64-converter.html` di browser
+2. Drag & drop file atau klik untuk pilih
+3. Copy base64 string
+4. Inject ke website:
+```javascript
+hermesAPI.injectFile({
+  base64: "data:application/pdf;base64,JVBERi0...",
+  filename: "CV.pdf",
+  type: "application/pdf"
+});
+```
+
+### Option 2: Python Script
+```python
+import base64
+
+def file_to_base64(file_path):
+    with open(file_path, 'rb') as file:
+        return base64.b64encode(file.read()).decode('utf-8')
+
+base64_string = file_to_base64("CV.pdf")
+print(f"data:application/pdf;base64,{base64_string}")
+```
+
+### Option 3: Node.js
+```javascript
+const fs = require('fs');
+const buffer = fs.readFileSync('CV.pdf');
+const base64 = buffer.toString('base64');
+console.log(`data:application/pdf;base64,${base64}`);
+```
+
+Lihat panduan lengkap: [FILE_TO_BASE64_GUIDE.md](./FILE_TO_BASE64_GUIDE.md)
+
+---
+
+## 🎨 Available Features
+
+| Feature | Status |
+|---------|--------|
+| Auto Fill Form | ✅ |
+| Template Surat (4 pilihan) | ✅ |
+| Template Email (5 pilihan) | ✅ |
+| Get Email Content | ✅ |
+| File Injection (base64) | ✅ |
+| PDF Download | ✅ |
+| Email Integration | ✅ |
+| Complete Workflow | ✅ |
+
+---
+
+## 🤖 Untuk AI Agent
+
+### Scenario 1: Fill & Download
+```javascript
+// Fill data
+await hermesAPI.fillAllData({
+  personal: { nama: "John", email: "john@email.com" },
+  company: { namaPT: "PT ABC", posisi: "Developer" }
 });
 
-const result = await hermesBackend.submitApplication();
-console.log(result);
+// Download PDF
+hermesAPI.downloadPDF();
+```
+
+### Scenario 2: With File Upload
+```javascript
+// Convert file to base64 first (see FILE_TO_BASE64_GUIDE.md)
+const cvBase64 = "data:application/pdf;base64,JVBERi0...";
+
+// Inject file
+hermesAPI.injectFile({
+  base64: cvBase64,
+  filename: "CV.pdf",
+  type: "application/pdf"
+});
+
+// Fill form
+hermesAPI.fillAllData({...});
+
+// Download
+hermesAPI.downloadPDF();
+```
+
+### Scenario 3: Complete Automation
+```javascript
+// One command - all automated
+await hermesAPI.completeWorkflow({
+  personal: {
+    nama: "John Doe",
+    email: "john@email.com",
+    telepon: "08123456789"
+  },
+  company: {
+    namaPT: "PT Teknologi Maju",
+    posisi: "Software Engineer"
+  },
+  template: "formal",
+  emailTemplate: "ringkas"
+}, "hr@teknologi.com");
+
+// This will:
+// 1. Fill all form fields
+// 2. Set letter template to "formal"
+// 3. Set email template to "ringkas"
+// 4. Download PDF (1 second delay)
+// 5. Open email client with generated content (3 seconds delay)
 ```
 
 ---
 
-## 🔧 Troubleshooting
+## 📖 Template Options
 
-### Error: "node is not recognized"
-**Fix:** Node.js belum terinstall atau PATH belum di-set.
-- Re-install Node.js dengan centang "Add to PATH"
-- Tutup dan buka ulang PowerShell
+### Letter Templates
+- `formal` - Formal & Umum (default)
+- `operator` - Operator Pabrik
+- `operatoraja` - Berdasarkan Iklan Lowongan
+- `fresh` - Fresh Graduate
 
-### Error: "vercel is not recognized"
-**Fix:** Vercel CLI belum terinstall atau PATH belum di-set.
-```bash
-npm install -g vercel
-```
-Tutup dan buka ulang PowerShell
-
-### Error: "Permission denied"
-**Fix:** Jalankan PowerShell sebagai Administrator
-- Klik kanan PowerShell → Run as Administrator
-- Jalankan ulang command
-
-### Deploy stuck atau lambat
-**Fix:** 
-- Check koneksi internet
-- Tunggu beberapa menit
-- Jika timeout, coba lagi: `vercel --prod`
-
-### Error: "No existing project found"
-**Fix:** Create new project
-- Jawab `N` untuk "Link to existing project"
-- Beri nama baru untuk project
+### Email Templates
+- `ringkas` - Ringkas (Default)
+- `formal` - Formal (Detail)
+- `v1` - Versi 1 (Creative/Content)
+- `v2` - V2 (Operator/Pabrik)
+- `v3` - V3 (Media Sosial)
 
 ---
 
-## 📋 Quick Reference
+## 🔧 Local Development
 
-### Deploy Commands:
+### Run Locally
 ```bash
-# Deploy to production
+# Clone repo
+git clone https://github.com/inantwm/Lamarsaya.git
+cd Lamarsaya
+
+# Open index.html di browser
+# Atau pakai local server:
+python -m http.server 8000
+# Buka: http://localhost:8000
+```
+
+### Deploy ke Vercel
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
 vercel --prod
-
-# Deploy to preview (testing)
-vercel
-
-# Check deployment status
-vercel ls
-
-# Remove deployment
-vercel remove [deployment-url]
 ```
 
-### Useful Commands:
-```bash
-# Check Vercel CLI version
-vercel --version
-
-# Logout
-vercel logout
-
-# Help
-vercel --help
-```
+**Note:** Tidak perlu `package.json` - ini pure static site + serverless functions.
 
 ---
 
-## ✅ Success Checklist
+## 🐛 Troubleshooting
 
-- [ ] Node.js installed (v20+)
-- [ ] npm installed (v10+)
-- [ ] Vercel CLI installed
-- [ ] Logged in to Vercel
-- [ ] Project deployed
-- [ ] Website accessible: https://lamarsaya.vercel.app
-- [ ] `hermesBackend` defined in console
-- [ ] Backend health check working
-- [ ] API endpoints working
+### hermesAPI is undefined
+**Solution:** Hard refresh browser (`Ctrl + Shift + R`)
+
+### File injection gagal
+**Solution:**
+- Pastikan base64 format: `data:type;base64,xxxxx`
+- Max file size: 10MB
+- Check console for errors
+
+### Email tidak terbuka
+**Solution:**
+- Allow popup untuk `lamarsaya.vercel.app`
+- Check browser popup settings
+
+### API health check error
+**Solution:**
+- Check network connection
+- API menggunakan mock fallback jika endpoint tidak tersedia
 
 ---
 
-## 🎉 Done!
+## 📞 Support
 
-Setelah semua langkah di atas, website Anda akan:
-- ✅ Ter-deploy di Vercel
-- ✅ Semua file ter-upload (termasuk hermes-backend-client.js)
-- ✅ API endpoints aktif
-- ✅ hermesBackend ready to use!
+- **GitHub Issues:** https://github.com/inantwm/Lamarsaya/issues
+- **Website:** https://lamarsaya.vercel.app
+- **Dokumentasi:** Lihat file-file `.md` di repo ini
 
 ---
 
-**Total waktu:** ~10-15 menit (termasuk download & install Node.js)
+## 📜 License
 
-**Questions?** Ikuti langkah demi langkah di atas. Setiap error ada solusinya di bagian Troubleshooting.
+MIT License - Free to use
 
-**Happy Deploying!** 🚀
+---
+
+## 🎉 Contributors
+
+Created with ❤️ for automation enthusiasts and AI agents
+
+**Version:** 2.1.0-template  
+**Last Updated:** September 2026
