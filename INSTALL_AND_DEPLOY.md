@@ -4,6 +4,7 @@
 
 | Dokumen | Deskripsi |
 |---------|-----------|
+| [**HERMES_ALL_IN_ONE.md**](./HERMES_ALL_IN_ONE.md) | 🌟 **START HERE** - Panduan lengkap dengan semua contoh |
 | [HERMES_QUICKSTART.md](./HERMES_QUICKSTART.md) | 🚀 Panduan cepat Hermes API |
 | [HERMES_FINAL_SUMMARY.md](./HERMES_FINAL_SUMMARY.md) | 📋 Summary lengkap semua fitur |
 | [HERMES_AGENT_GUIDE.md](./HERMES_AGENT_GUIDE.md) | 🤖 Panduan untuk AI Agent |
