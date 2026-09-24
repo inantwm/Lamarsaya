@@ -60,6 +60,8 @@ console.log(emailContent.data.text);
 
 ## Upload File (Base64)
 
+**[📦 Gunakan Converter Tool](./file-to-base64-converter.html)**
+
 ```javascript
 hermesAPI.injectFile({
   base64: "data:application/pdf;base64,JVBERi0xLjQK...",
@@ -67,6 +69,10 @@ hermesAPI.injectFile({
   type: "application/pdf"
 });
 ```
+
+**Cara convert file ke base64:**
+- Lihat panduan lengkap: [`FILE_TO_BASE64_GUIDE.md`](./FILE_TO_BASE64_GUIDE.md)
+- Atau buka `file-to-base64-converter.html` di browser
 
 ---
 
