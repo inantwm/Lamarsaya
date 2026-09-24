@@ -7,7 +7,7 @@
 window.hermesAPI = {
   // Test if API is loaded
   isLoaded: true,
-  version: '1.0.0-simple',
+  version: '2.0.0-full',
   
   // Get API info
   getAPIInfo: function() {
@@ -15,8 +15,19 @@ window.hermesAPI = {
       name: 'Hermes Simple API',
       version: this.version,
       status: 'loaded',
-      endpoints: ['fillPersonalData', 'fillCompanyData', 'fillAllData', 'getCurrentData'],
-      message: 'API berhasil dimuat!'
+      endpoints: [
+        'fillPersonalData', 'fillCompanyData', 'fillAllData', 'getCurrentData',
+        'injectFile', 'injectFiles', 'downloadPDF', 'prepareEmail', 'sendEmail',
+        'completeWorkflow', 'resetForm'
+      ],
+      features: {
+        autoFill: true,
+        fileInjection: true,
+        pdfDownload: true,
+        emailIntegration: true,
+        completeWorkflow: true
+      },
+      message: 'API berhasil dimuat dengan fitur lengkap!'
     };
   },
   
@@ -152,6 +163,203 @@ window.hermesAPI = {
       return {
         success: true,
         message: 'Form berhasil di-reset'
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Inject file from base64 (for agents to upload files)
+  injectFile: function(fileData) {
+    try {
+      const { base64, filename, type } = fileData;
+      
+      if (!base64 || !filename) {
+        throw new Error('base64 dan filename wajib diisi');
+      }
+      
+      // Convert base64 to Blob
+      const byteCharacters = atob(base64.split(',')[1] || base64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: type || 'application/octet-stream' });
+      
+      // Create File object
+      const file = new File([blob], filename, { type: type || 'application/octet-stream' });
+      
+      // Get file input element
+      const fileInput = document.getElementById('multiFileInp');
+      if (!fileInput) {
+        throw new Error('File input element tidak ditemukan');
+      }
+      
+      // Create DataTransfer to set files
+      const dataTransfer = new DataTransfer();
+      
+      // Keep existing files
+      if (fileInput.files && fileInput.files.length > 0) {
+        for (let i = 0; i < fileInput.files.length; i++) {
+          dataTransfer.items.add(fileInput.files[i]);
+        }
+      }
+      
+      // Add new file
+      dataTransfer.items.add(file);
+      
+      // Set to input
+      fileInput.files = dataTransfer.files;
+      
+      // Trigger change event
+      const event = new Event('change', { bubbles: true });
+      fileInput.dispatchEvent(event);
+      
+      return {
+        success: true,
+        message: 'File berhasil diinjeksi',
+        filename: filename,
+        size: file.size,
+        type: type
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Inject multiple files at once
+  injectFiles: function(filesArray) {
+    try {
+      const results = [];
+      for (let fileData of filesArray) {
+        const result = this.injectFile(fileData);
+        results.push(result);
+      }
+      
+      return {
+        success: true,
+        message: `${results.filter(r => r.success).length} file berhasil diinjeksi`,
+        results: results
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Click download PDF button
+  downloadPDF: function() {
+    try {
+      const form = document.getElementById('formLamaran');
+      if (!form) {
+        throw new Error('Form tidak ditemukan');
+      }
+      
+      // Trigger form submit
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      
+      return {
+        success: true,
+        message: 'Memulai download PDF'
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Open email tab and copy email body
+  prepareEmail: function() {
+    try {
+      // Switch to email tab
+      const emailTab = document.querySelector('[data-view="email"]');
+      if (emailTab) {
+        emailTab.click();
+      }
+      
+      // Wait a bit for tab to load
+      setTimeout(() => {
+        // Get email content
+        const emailBox = document.getElementById('emailPreviewBox');
+        if (emailBox) {
+          // Copy to clipboard
+          const text = emailBox.innerText || emailBox.textContent;
+          navigator.clipboard.writeText(text).then(() => {
+            console.log('Email content copied to clipboard');
+          });
+        }
+      }, 500);
+      
+      return {
+        success: true,
+        message: 'Email tab dibuka, konten akan di-copy ke clipboard'
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Send email via mailto (opens default email client)
+  sendEmail: function(to, subject, body) {
+    try {
+      const mailtoLink = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoLink;
+      
+      return {
+        success: true,
+        message: 'Email client dibuka',
+        to: to
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+  
+  // Complete workflow: fill data → download PDF → prepare email
+  completeWorkflow: function(data, emailTo) {
+    try {
+      // Step 1: Fill data
+      const fillResult = this.fillAllData(data);
+      if (!fillResult.success) {
+        throw new Error('Gagal mengisi data: ' + fillResult.error);
+      }
+      
+      // Step 2: Download PDF
+      setTimeout(() => {
+        this.downloadPDF();
+      }, 1000);
+      
+      // Step 3: Prepare email
+      if (emailTo) {
+        setTimeout(() => {
+          const currentData = this.getCurrentData();
+          const subject = `Lamaran Pekerjaan - ${currentData.data.personal.nama} - ${currentData.data.company.posisi}`;
+          const body = `Kepada Yth. HRD ${currentData.data.company.namaPT},\n\nTerlampir surat lamaran pekerjaan untuk posisi ${currentData.data.company.posisi}.\n\nTerima kasih.`;
+          this.sendEmail(emailTo, subject, body);
+        }, 3000);
+      }
+      
+      return {
+        success: true,
+        message: 'Workflow lengkap dimulai (fill → PDF → email)',
+        steps: ['Data terisi', 'PDF akan diunduh dalam 1 detik', emailTo ? 'Email akan dibuka dalam 3 detik' : 'Email skip']
       };
     } catch (error) {
       return {
