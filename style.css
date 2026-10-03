@@ -62,19 +62,20 @@ html, body {
 }
 
 .nav-brand a {
+  display: flex;
+  align-items: center;
   text-decoration: none;
-  font-size: 1.5rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.5px;
   transition: var(--transition);
 }
 
 .nav-brand a:hover {
   transform: scale(1.05);
+}
+
+.nav-brand .logo-img {
+  height: 40px;
+  width: auto;
+  display: block;
 }
 
 .nav-brand span { 
