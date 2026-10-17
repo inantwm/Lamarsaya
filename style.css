@@ -73,9 +73,22 @@ html, body {
 }
 
 .nav-brand .logo-img {
-  height: 160px;
+  height: 45px;
   width: auto;
   display: block;
+}
+
+/* Responsive logo */
+@media (max-width: 768px) {
+  .nav-brand .logo-img {
+    height: 35px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-brand .logo-img {
+    height: 30px;
+  }
 }
 
 .nav-brand span { 
