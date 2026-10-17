@@ -81,7 +81,7 @@ html, body {
 /* Responsive logo */
 @media (max-width: 768px) {
   .nav-brand .logo-img {
-    height: 35px;
+    height: 59px;
   }
 }
 
