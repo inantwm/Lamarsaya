@@ -1488,7 +1488,41 @@ ${d.nama}`;
     };
   });
 
-  // ── Dark Mode Toggle Logic ────────────────────────
+  // ── Settings Slide-Over Panel ────────────────────────
+  const settingsNavBtn  = document.getElementById("settingsNavBtn");
+  const settingsPanel   = document.getElementById("settingsPanel");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const settingsCloseBtn = document.getElementById("settingsCloseBtn");
+
+  function openSettingsPanel() {
+    if (!settingsPanel) return;
+    settingsPanel.classList.add("open");
+    settingsOverlay.classList.add("open");
+    settingsNavBtn.classList.add("panel-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSettingsPanel() {
+    if (!settingsPanel) return;
+    settingsPanel.classList.remove("open");
+    settingsOverlay.classList.remove("open");
+    settingsNavBtn.classList.remove("panel-open");
+    document.body.style.overflow = "";
+  }
+
+  if (settingsNavBtn) {
+    settingsNavBtn.addEventListener("click", () => {
+      settingsPanel.classList.contains("open") ? closeSettingsPanel() : openSettingsPanel();
+    });
+  }
+  if (settingsCloseBtn)  settingsCloseBtn.addEventListener("click", closeSettingsPanel);
+  if (settingsOverlay)   settingsOverlay.addEventListener("click", closeSettingsPanel);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && settingsPanel && settingsPanel.classList.contains("open")) {
+      closeSettingsPanel();
+    }
+  });
   const DARK_MODE_KEY = "lamarsaya_dark_mode";
   const darkModeToggle = document.getElementById("darkModeToggle");
 
@@ -1561,9 +1595,8 @@ ${d.nama}`;
   if (cookieSettingsLink) {
     cookieSettingsLink.onclick = (e) => {
       e.preventDefault();
-      const settingsBtn = document.querySelector('.nav-view-link[data-view="settings"]');
-      if (settingsBtn) settingsBtn.click();
-      cookieBanner.style.display = "none";
+      openSettingsPanel();
+      if (cookieBanner) cookieBanner.style.display = "none";
     };
   }
 
