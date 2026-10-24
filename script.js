@@ -131,6 +131,29 @@
   // Restore data saat load
   restoreFormData();
 
+  // Sync custom dropdowns after autosave restore
+  setTimeout(function () {
+    document.querySelectorAll('.custom-dropdown').forEach(function (dropdownEl) {
+      var targetId = dropdownEl.getAttribute('data-target');
+      var selectEl = targetId ? document.getElementById(targetId) : null;
+      if (!selectEl) return;
+      var currentVal = selectEl.value;
+      var options = dropdownEl.querySelectorAll('.cd-option');
+      var labelEl = dropdownEl.querySelector('.cd-label');
+      options.forEach(function (o) {
+        if (o.getAttribute('data-value') === currentVal) {
+          var name = o.querySelector('.cd-option-name').textContent.trim();
+          if (labelEl) labelEl.textContent = name;
+          o.classList.add('selected');
+          o.setAttribute('aria-selected', 'true');
+        } else {
+          o.classList.remove('selected');
+          o.setAttribute('aria-selected', 'false');
+        }
+      });
+    });
+  }, 0);
+
   // 2. Signature Logic
   const canvas = document.getElementById("signaturePad");
   const ctx = canvas.getContext("2d");
@@ -250,7 +273,7 @@
 
   function updateExtraInfoVisibility() {
     const emailTemplate = document.getElementById("emailTemplateType") ? document.getElementById("emailTemplateType").value : "";
-    const isEmailView = document.querySelector(".main-tab-btn[data-view='email']") ? document.querySelector(".main-tab-btn[data-view='email']").classList.contains("active") : false;
+    const isEmailView = document.querySelector(".nav-view-link[data-view='email']") ? document.querySelector(".nav-view-link[data-view='email']").classList.contains("active") : false;
 
     if (templateSelect.value === "operatoraja" || (isEmailView && (emailTemplate === "v1" || emailTemplate === "v2" || emailTemplate === "v3"))) {
       extraInfoLowongan.style.display = "block";
@@ -1425,57 +1448,36 @@ ${d.nama}`;
     };
   }
 
-  // ── Main View Switching Logic (2-Slide) ──────────
-  const mainTabBtns = document.querySelectorAll(".main-tab-btn");
+  // ── Main View Switching Logic (Header Nav) ──────────
+  const navViewLinks = document.querySelectorAll(".nav-view-link");
   const viewWrappers = document.querySelectorAll(".view-wrapper");
-  const tabsContainer = document.querySelector(".main-tabs-container");
 
-  // Check if tabs are scrollable and add class
-  function checkTabsScroll() {
-    if (tabsContainer) {
-      const isScrollable = tabsContainer.scrollWidth > tabsContainer.clientWidth;
-      const isAtEnd = tabsContainer.scrollLeft >= (tabsContainer.scrollWidth - tabsContainer.clientWidth - 10);
-      
-      if (isScrollable && !isAtEnd) {
-        tabsContainer.classList.add('has-scroll');
-      } else {
-        tabsContainer.classList.remove('has-scroll');
-      }
-    }
-  }
-
-  // Check on load and resize
-  if (tabsContainer) {
-    checkTabsScroll();
-    window.addEventListener('resize', checkTabsScroll);
-    tabsContainer.addEventListener('scroll', checkTabsScroll);
-  }
-
-  mainTabBtns.forEach(btn => {
-    btn.onclick = () => {
+  navViewLinks.forEach(btn => {
+    btn.onclick = (e) => {
+      if (e) e.preventDefault();
       const targetView = btn.getAttribute("data-view");
+      if (!targetView) return;
 
-      mainTabBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      // Sync active state across every nav element with this data-view
+      // (desktop nav links, settings button, and mobile drawer links)
+      navViewLinks.forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === targetView);
+      });
 
+      // Switch views
       viewWrappers.forEach(vw => {
         vw.classList.remove("active");
         if (vw.id === `view-${targetView}`) vw.classList.add("active");
       });
 
-      // Auto-scroll tab into view on mobile
-      if (tabsContainer && btn) {
-        const containerRect = tabsContainer.getBoundingClientRect();
-        const btnRect = btn.getBoundingClientRect();
-        
-        // Calculate scroll position to center the button
-        const scrollLeft = btn.offsetLeft - (containerRect.width / 2) + (btnRect.width / 2);
-        
-        tabsContainer.scrollTo({
-          left: scrollLeft,
-          behavior: 'smooth'
-        });
-      }
+      // Close mobile drawer if open
+      const drawer = document.getElementById("navDrawer");
+      const hamburger = document.getElementById("navHamburger");
+      if (drawer) drawer.classList.remove("open");
+      if (hamburger) hamburger.classList.remove("is-open");
+
+      // Scroll to top so the new view starts at the header
+      window.scrollTo({ top: 0, behavior: "smooth" });
 
       // Update visibility of extra info fields based on view/template
       updateExtraInfoVisibility();
@@ -1485,6 +1487,42 @@ ${d.nama}`;
       }
     };
   });
+
+  // ── Dark Mode Toggle Logic ────────────────────────
+  const DARK_MODE_KEY = "lamarsaya_dark_mode";
+  const darkModeToggle = document.getElementById("darkModeToggle");
+
+  function applyDarkMode(isDark) {
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+    if (darkModeToggle) darkModeToggle.checked = isDark;
+    // Update theme-color meta for mobile browser chrome
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#0f172a" : "#1e7fde");
+    }
+  }
+
+  if (darkModeToggle) {
+    // Restore saved preference (default to system preference on first visit)
+    let savedDark;
+    try { savedDark = localStorage.getItem(DARK_MODE_KEY); } catch (e) {}
+    if (savedDark === null) {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyDarkMode(prefersDark);
+    } else {
+      applyDarkMode(savedDark === "true");
+    }
+
+    darkModeToggle.addEventListener("change", () => {
+      const isDark = darkModeToggle.checked;
+      applyDarkMode(isDark);
+      try { localStorage.setItem(DARK_MODE_KEY, String(isDark)); } catch (e) {}
+    });
+  }
 
   // ── Cookie Banner Logic ────────────────────────
   const cookieBanner = document.getElementById("cookieBanner");
@@ -1523,7 +1561,7 @@ ${d.nama}`;
   if (cookieSettingsLink) {
     cookieSettingsLink.onclick = (e) => {
       e.preventDefault();
-      const settingsBtn = document.querySelector('.main-tab-btn[data-view="settings"]');
+      const settingsBtn = document.querySelector('.nav-view-link[data-view="settings"]');
       if (settingsBtn) settingsBtn.click();
       cookieBanner.style.display = "none";
     };
