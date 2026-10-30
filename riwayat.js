@@ -36,6 +36,9 @@ const firebaseConfig = {
 };
 // ▲▲▲ SAMPAI SINI ▲▲▲
 
+// Ikon "history" (jam + panah putar balik, gaya Lucide) untuk tautan Riwayat
+const IKON_RIWAYAT = `<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>`;
+
 // Logo "G" Google multicolor untuk tombol masuk
 const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.3-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
 
@@ -125,11 +128,9 @@ function suntikStyle() {
       font-size:.78rem;font-weight:600;padding:4px 6px}
     .lsr-empty{padding:22px;text-align:center;color:var(--text-light,#6b7280);
       border:1px dashed var(--border-light,#d1d5db);border-radius:12px;margin-top:14px;font-size:.88rem}
-    .lsr-field{margin-bottom:12px}
-    .lsr-field label{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;
-      color:var(--text-light,#6b7280)}
-    .lsr-field input{width:100%;padding:9px 12px;border:1px solid var(--border-light,#d1d5db);
-      border-radius:10px;font-size:.88rem;background:var(--bg-card,#fff);color:var(--text-main,#111827)}
+    .lsr-actions button{padding:14px 18px;font-size:.95rem}
+    .lsr-actions button svg{width:18px;height:18px}
+    .lsr-actions #btnSendEmail{grid-column:1/-1;padding:16px 18px;font-size:1.02rem}
     #lsrToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
       background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;
       font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:9999;
@@ -141,7 +142,7 @@ function suntikStyle() {
 
 // ---------------------------------------------------------------------------
 // Suntik elemen UI: kartu akun di panel Pengaturan, tautan nav "Riwayat", view Riwayat,
-// tombol "Tandai Sudah Terkirim", kolom email tujuan, peringatan dobel.
+// tombol "Tandai Sudah Terkirim" + susunan tombol aksi, peringatan dobel.
 // ---------------------------------------------------------------------------
 function suntikUI() {
   // 1) Kartu "Akun & Riwayat" di panel Pengaturan (paling atas, meniru kartu bawaan)
@@ -157,15 +158,25 @@ function suntikUI() {
     panelBody.insertBefore(card, panelBody.firstElementChild);
   }
 
-  // 2) Tautan "Riwayat" meniru tautan "Isi Email" (desktop + menu mobile)
+  // 2) Tautan "Riwayat" meniru tautan "Isi Email" (desktop + menu mobile).
+  //    Kloning penuh supaya struktur & gaya ikut persis; ikon SVG (khusus menu
+  //    mobile) diganti ikon riwayat, teksnya diganti "Riwayat".
   $$('.nav-view-link[data-view="email"]').forEach((link) => {
     if (link.parentElement?.querySelector('[data-view="riwayat"]')) return;
-    const a = document.createElement("a");
-    a.className = link.className;
+    const a = link.cloneNode(true);
     a.setAttribute("data-view", "riwayat");
-    a.href = "#";
-    a.textContent = "Riwayat";
-    if (link.getAttribute("role")) a.setAttribute("role", link.getAttribute("role"));
+    a.removeAttribute("id");
+    a.classList.remove("active");
+    const svg = a.querySelector("svg");
+    if (svg) svg.innerHTML = IKON_RIWAYAT;
+    const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.textContent.includes("Isi Email")) {
+        node.textContent = node.textContent.replace("Isi Email", "Riwayat");
+        break;
+      }
+    }
     link.after(a);
   });
 
@@ -197,22 +208,23 @@ function suntikUI() {
     else document.body.appendChild(view);
   }
 
-  // 4) Di tab Isi Email: kolom email tujuan (opsional) + tombol tandai manual
+  // 4) Di tab Isi Email: tombol tandai manual + susun ulang tombol aksi.
+  //    Urutan akhir: Salin Teks | Tandai Sudah Terkirim, lalu Kirim Email
+  //    besar selebar baris. Catatan riwayat mengambil data dari form Surat
+  //    (nama PT & posisi) — tanpa kolom tambahan apa pun.
   const actions = $(".email-actions");
   if (actions && !$("#lsrBtnMark")) {
-    const field = document.createElement("div");
-    field.className = "lsr-field";
-    field.innerHTML = `
-      <label for="lsrEmailTujuan">Email Perusahaan (opsional — untuk catatan riwayat)</label>
-      <input id="lsrEmailTujuan" type="email" placeholder="contoh: hrd@perusahaan.co.id" />`;
-    actions.before(field);
-
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-ghost";
     btn.id = "lsrBtnMark";
     btn.textContent = "✓ Tandai Sudah Terkirim";
+    const btnCopy = $("#btnCopyEmail", actions);
+    const btnSend = $("#btnSendEmail", actions);
+    if (btnCopy) actions.appendChild(btnCopy);
     actions.appendChild(btn);
+    if (btnSend) actions.appendChild(btnSend);
+    actions.classList.add("lsr-actions");
   }
 
   // 5) Kotak peringatan dobel di bawah kolom Nama Perusahaan
@@ -322,7 +334,6 @@ async function mulai() {
       perusahaan,
       posisi,
       subjek: ($("#emailSubjectPreview")?.textContent || "").trim(),
-      emailTujuan: ($("#lsrEmailTujuan")?.value || "").trim(),
       via,
       waktu: fb.serverTimestamp(),
     };
