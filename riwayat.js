@@ -36,6 +36,9 @@ const firebaseConfig = {
 };
 // ▲▲▲ SAMPAI SINI ▲▲▲
 
+// Logo "G" Google multicolor untuk tombol masuk
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.3-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
+
 const FB_VER = "10.12.2";
 const FB_BASE = `https://www.gstatic.com/firebasejs/${FB_VER}`;
 
@@ -86,19 +89,27 @@ function suntikStyle() {
   const st = document.createElement("style");
   st.id = "lsrStyle";
   st.textContent = `
-    .lsr-authbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-      padding:8px 16px;background:var(--bg-card,#fff);
-      border-bottom:1px solid var(--border-light,#e5e7eb);
-      font-size:.85rem;color:var(--text-main,#111827)}
-    .lsr-authbar .lsr-spacer{flex:1}
-    .lsr-authbar img{width:26px;height:26px;border-radius:50%}
-    .lsr-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-      border:1px solid var(--border-light,#d1d5db);background:var(--bg-card,#fff);
-      color:var(--text-main,#111827);border-radius:999px;padding:6px 14px;
-      font-size:.82rem;font-weight:600}
-    .lsr-btn:hover{border-color:var(--primary,#2563eb);color:var(--primary,#2563eb)}
-    .lsr-btn.primary{background:var(--primary,#2563eb);color:#fff;border-color:transparent}
-    .lsr-btn.primary:hover{opacity:.9;color:#fff}
+    .lsr-glass-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      width:100%;padding:12px 24px;cursor:pointer;
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+      background:rgba(17,24,39,.10);border:1px solid rgba(17,24,39,.20);
+      color:#1f2937;font-weight:600;font-size:.9rem;font-family:inherit;border-radius:8px;
+      box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+      transition:all .2s}
+    .lsr-glass-btn:hover{background:rgba(17,24,39,.20)}
+    .lsr-glass-btn:focus{outline:none;box-shadow:0 0 0 2px rgba(107,114,128,.5),
+      0 10px 15px -3px rgba(0,0,0,.1)}
+    html.dark .lsr-glass-btn{background:rgba(255,255,255,.10);
+      border-color:rgba(255,255,255,.20);color:#fff}
+    html.dark .lsr-glass-btn:hover{background:rgba(255,255,255,.20)}
+    .lsr-glass-auto{width:auto}
+    .lsr-user-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .lsr-avatar{width:38px;height:38px;border-radius:50%;flex:none}
+    .lsr-user-info{min-width:0}
+    .lsr-user-name{font-weight:700;font-size:.9rem;color:var(--text-main,#111827);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lsr-user-email{font-size:.78rem;color:var(--text-light,#6b7280);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .lsr-muted{color:var(--text-light,#6b7280);font-size:.78rem}
     .lsr-dupwarn{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;
       background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:.8rem;font-weight:500}
@@ -129,23 +140,21 @@ function suntikStyle() {
 }
 
 // ---------------------------------------------------------------------------
-// Suntik elemen UI: bilah akun, tautan nav "Riwayat", view Riwayat,
+// Suntik elemen UI: kartu akun di panel Pengaturan, tautan nav "Riwayat", view Riwayat,
 // tombol "Tandai Sudah Terkirim", kolom email tujuan, peringatan dobel.
 // ---------------------------------------------------------------------------
 function suntikUI() {
-  // 1) Bilah akun di bawah header
-  if (!$("#lsrAuthBar")) {
-    const bar = document.createElement("div");
-    bar.id = "lsrAuthBar";
-    bar.className = "lsr-authbar";
-    bar.innerHTML = `
-      <strong>Riwayat Pengiriman</strong>
-      <span class="lsr-muted" id="lsrAuthStatus">Memuat status akun…</span>
-      <span class="lsr-spacer"></span>
-      <span id="lsrAuthArea"></span>`;
-    const header = $(".site-header");
-    if (header) header.after(bar);
-    else document.body.prepend(bar);
+  // 1) Kartu "Akun & Riwayat" di panel Pengaturan (paling atas, meniru kartu bawaan)
+  const panelBody = $(".settings-panel-body");
+  if (panelBody && !$("#lsrAccountCard")) {
+    const card = document.createElement("div");
+    card.className = "sp-card";
+    card.id = "lsrAccountCard";
+    card.innerHTML = `
+      <p class="sp-item-label">Akun &amp; Riwayat</p>
+      <p class="sp-item-desc" id="lsrAccountDesc" style="margin-bottom:12px;">Masuk dengan Google untuk menyimpan riwayat pengiriman lamaran per akun.</p>
+      <div id="lsrAccountArea"><span class="lsr-muted">Memuat status akun…</span></div>`;
+    panelBody.insertBefore(card, panelBody.firstElementChild);
   }
 
   // 2) Tautan "Riwayat" meniru tautan "Isi Email" (desktop + menu mobile)
@@ -254,8 +263,8 @@ async function mulai() {
   suntikUI();
   pasangNavigasi();
 
-  const statusEl = $("#lsrAuthStatus");
-  const areaEl = $("#lsrAuthArea");
+  const statusEl = $("#lsrAccountDesc");
+  const areaEl = $("#lsrAccountArea");
   const bodyEl = $("#lsrRiwayatBody");
 
   const configSiap =
@@ -306,7 +315,7 @@ async function mulai() {
       return;
     }
     if (!user) {
-      lsrToast("Masuk dulu dengan Google supaya pengiriman tercatat di riwayat.");
+      lsrToast("Masuk dulu dengan Google (lewat panel Pengaturan) supaya pengiriman tercatat di riwayat.");
       return;
     }
     const data = {
@@ -355,7 +364,9 @@ async function mulai() {
     if (!bodyEl) return;
     if (!user) {
       bodyEl.innerHTML = `<div class="lsr-empty">Masuk dengan Google untuk melihat
-        dan menyimpan riwayat pengiriman Anda.</div>`;
+        dan menyimpan riwayat pengiriman Anda.<br><br>
+        <button type="button" class="lsr-glass-btn lsr-glass-auto" id="lsrBtnInView">${GOOGLE_G}<span>Masuk dengan Google</span></button></div>`;
+      $("#lsrBtnInView")?.addEventListener("click", masukGoogle);
       return;
     }
     if (!catatan.length) {
@@ -401,27 +412,35 @@ async function mulai() {
     );
   }
 
-  // --- Status login ---
+  // --- Login Google (dipakai tombol di Pengaturan & di view Riwayat) ---
+  async function masukGoogle() {
+    try {
+      await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
+    } catch (err) {
+      console.warn("[riwayat] login gagal:", err);
+      lsrToast("Login gagal. Pastikan popup tidak diblokir dan domain situs sudah diizinkan di Firebase.");
+    }
+  }
+
+  // --- Status login (kartu akun di panel Pengaturan) ---
   function renderAuth() {
-    if (!areaEl || !statusEl) return;
+    if (!areaEl) return;
     if (user) {
-      statusEl.textContent = "";
+      if (statusEl) statusEl.textContent = "Riwayat pengiriman tersimpan otomatis ke akun ini.";
       areaEl.innerHTML = `
-        ${user.photoURL ? `<img src="${user.photoURL}" alt="" referrerpolicy="no-referrer">` : ""}
-        <span><b>${escapeHtml(user.displayName || user.email || "Pengguna")}</b></span>
-        <button class="lsr-btn" id="lsrBtnOut">Keluar</button>`;
+        <div class="lsr-user-row">
+          ${user.photoURL ? `<img class="lsr-avatar" src="${user.photoURL}" alt="" referrerpolicy="no-referrer">` : ""}
+          <div class="lsr-user-info">
+            <div class="lsr-user-name">${escapeHtml(user.displayName || "Pengguna")}</div>
+            <div class="lsr-user-email">${escapeHtml(user.email || "")}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="lsrBtnOut" style="width:100%;">Keluar</button>`;
       $("#lsrBtnOut").addEventListener("click", () => fb.signOut(auth));
     } else {
-      statusEl.textContent = "Masuk untuk menyimpan riwayat pengiriman per akun.";
-      areaEl.innerHTML = `<button class="lsr-btn primary" id="lsrBtnIn">Masuk dengan Google</button>`;
-      $("#lsrBtnIn").addEventListener("click", async () => {
-        try {
-          await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
-        } catch (err) {
-          console.warn("[riwayat] login gagal:", err);
-          lsrToast("Login gagal. Pastikan popup tidak diblokir dan domain situs sudah diizinkan di Firebase.");
-        }
-      });
+      if (statusEl) statusEl.textContent = "Masuk dengan Google untuk menyimpan riwayat pengiriman lamaran per akun.";
+      areaEl.innerHTML = `<button type="button" class="lsr-glass-btn" id="lsrBtnIn">${GOOGLE_G}<span>Masuk dengan Google</span></button>`;
+      $("#lsrBtnIn").addEventListener("click", masukGoogle);
     }
   }
 
