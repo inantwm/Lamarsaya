@@ -341,16 +341,19 @@ function suntikUI() {
     actions.classList.add("lsr-actions");
   }
 
-  // 4b) Kolom Email Perusahaan (tujuan kirim langsung via Gmail) di atas
-  //     tombol-tombol aksi tab Isi Email. Nilai tersimpan lokal supaya tidak
-  //     perlu diketik ulang; catatan riwayat tetap membaca PT & posisi dari
-  //     form Surat seperti sebelumnya.
+  // 4b) Kolom Email Perusahaan (tujuan kirim langsung via Gmail) tepat di
+  //     atas blok "Aktifkan Kustomisasi Subjek Email" — urutan tab Isi Email
+  //     jadi: email penerima -> subjek -> isi -> tombol kirim (permintaan
+  //     user 31 Okt 2026). Nilai tersimpan lokal supaya tidak perlu diketik
+  //     ulang; catatan riwayat tetap membaca PT & posisi dari form Surat.
+  const cbSubjek = $("#useCustomEmailSubject");
+  const blokSubjek = cbSubjek ? cbSubjek.closest(".card-inner") : null;
   const actions2 = $(".email-actions");
-  if (actions2 && !$("#lsrEmailTujuan")) {
+  if ((blokSubjek || actions2) && !$("#lsrEmailTujuan")) {
     const row = document.createElement("div");
     row.className = "input-row";
     row.id = "lsrTujuanRow";
-    row.style.marginTop = "1rem";
+    row.style.marginBottom = "1.5rem";
     row.innerHTML = `
       <label for="lsrEmailTujuan">Email Perusahaan — Tujuan Kirim Langsung (Gmail)</label>
       <input id="lsrEmailTujuan" type="email" placeholder="contoh: hrd@perusahaan.co.id" autocomplete="off">
@@ -360,7 +363,13 @@ function suntikUI() {
         kamu buat ikut terlampir. Kalau kosong, tombolnya berperilaku seperti
         biasa (membuka aplikasi email).
       </p>`;
-    actions2.parentElement.insertBefore(row, actions2);
+    if (blokSubjek) {
+      blokSubjek.parentElement.insertBefore(row, blokSubjek);
+    } else {
+      // Cadangan bila blok subjek tidak ditemukan: posisi lama di atas
+      // tombol-tombol aksi.
+      actions2.parentElement.insertBefore(row, actions2);
+    }
     const inp = $("#lsrEmailTujuan", row);
     try {
       inp.value = localStorage.getItem("lsr_email_tujuan") || "";
