@@ -1014,6 +1014,10 @@ textarea { min-height: 80px; resize: vertical; }
   .cd-panel-inner { grid-template-columns: 1fr; }
 }
 
+/* Dropdown Pilih Gaya Email: tetap 2 kolom di semua ukuran layar
+   (permintaan user 31 Okt 2026 — panel 2x2, bukan 1 kolom di HP) */
+#emailTemplateDropdown .cd-panel-inner { grid-template-columns: 1fr 1fr; }
+
 /* Dark mode */
 html.dark .cd-trigger {
   background: #0f172a;
