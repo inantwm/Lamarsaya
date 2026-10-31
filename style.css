@@ -382,7 +382,7 @@ html, body {
 
 /* Inner card sections */
 .card-inner {
-  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+  background: #ffffff;
   border-radius: var(--radius-sm);
   padding: 1rem;
   border: 1.5px solid var(--border-light);
