@@ -1094,6 +1094,7 @@
       const finalBytes = await master.save({ useObjectStreams: true });
       const blob = new Blob([finalBytes], { type: "application/pdf" });
       const fileName = getFilename();
+      window.__lsrPdf = { blob, fileName, at: Date.now() }; // [LSR-GMAIL] PDF terakhir — dibaca riwayat.js untuk lampiran kirim via Gmail
 
       const usePicker = document.getElementById("useSaveDialog").checked;
 
