@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kebijakan Privasi — LamarSaya</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f6f8fb; color: #1f2937; line-height: 1.65; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 26px; margin: 0 0 4px; color: #111827; }
+  h2 { font-size: 18px; margin-top: 28px; color: #111827; }
+  .meta { color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+  a { color: #2563eb; }
+  ul { padding-left: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px 28px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Kebijakan Privasi LamarSaya</h1>
+    <p class="meta">Berlaku sejak 31 Oktober 2026 · Situs: <a href="https://lamarsaya.vercel.app">lamarsaya.vercel.app</a></p>
+
+    <p>LamarSaya adalah alat bantu untuk membuat surat lamaran pekerjaan dan mengirimkannya melalui email pengguna sendiri. Halaman ini menjelaskan data apa saja yang diproses oleh fitur akun dan fitur kirim email, serta bagaimana data tersebut digunakan.</p>
+
+    <h2>1. Data yang diproses</h2>
+    <ul>
+      <li><strong>Data akun Google</strong> — bila Anda masuk (login) dengan Google, kami menerima nama, alamat email, dan foto profil Anda dari Google melalui Firebase Authentication, semata-mata untuk mengenali akun Anda.</li>
+      <li><strong>Riwayat pengiriman</strong> — bila Anda menandai sebuah lamaran sebagai terkirim, nama perusahaan, posisi, dan waktu pengiriman disimpan di Cloud Firestore dan terikat pada akun Anda sendiri. Data ini hanya dapat diakses oleh Anda.</li>
+      <li><strong>Isi surat dan email</strong> — teks surat, pratinjau email, dan berkas PDF dibuat dan diproses langsung di peramban (browser) perangkat Anda.</li>
+    </ul>
+
+    <h2>2. Fitur Kirim via Gmail</h2>
+    <p>Bila Anda mengaktifkan fitur ini, Anda memberikan izin <em>gmail.send</em> agar LamarSaya dapat mengirim email yang Anda buat, dari akun Gmail Anda sendiri, hanya ketika Anda menekan tombol kirim. LamarSaya <strong>tidak membaca</strong> isi kotak masuk Anda, tidak menyimpan isi email maupun lampirannya di server, dan tidak mengirim email apa pun tanpa tindakan Anda. Token akses disimpan sementara di browser Anda dan terhapus secara otomatis saat Anda keluar (logout) atau saat token kedaluwarsa.</p>
+
+    <h2>3. Penggunaan data</h2>
+    <p>Data digunakan hanya untuk menjalankan fitur situs: menampilkan identitas akun, menyimpan dan menampilkan riwayat pengiriman Anda, dan mengirim email atas permintaan Anda. Kami tidak menjual, menyewakan, atau membagikan data Anda kepada pihak ketiga untuk tujuan pemasaran.</p>
+
+    <h2>4. Layanan pihak ketiga</h2>
+    <p>Situs ini menggunakan layanan Google: Firebase Authentication, Cloud Firestore, dan Gmail API. Pemrosesan data oleh layanan tersebut tunduk juga pada <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi Google</a>.</p>
+
+    <h2>5. Penghapusan data</h2>
+    <p>Anda dapat keluar dari akun kapan saja melalui menu Pengaturan. Untuk meminta penghapusan riwayat pengiriman dan data akun Anda, hubungi kami melalui email kontak di bawah ini.</p>
+
+    <h2>6. Kontak</h2>
+    <p>Pertanyaan mengenai kebijakan ini dapat dikirim ke: <a href="mailto:lamarsaya-support@googlegroups.com">lamarsaya-support@googlegroups.com</a></p>
+
+    <p class="meta" style="margin-top:32px"><a href="https://lamarsaya.vercel.app">← Kembali ke LamarSaya</a></p>
+  </div>
+</main>
+</body>
+</html>
