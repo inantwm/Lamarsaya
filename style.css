@@ -305,7 +305,7 @@ html, body {
   padding: 1.25rem 0;
   min-height: calc(100vh - 60px);
 }
-.view-wrapper.active { display: block; }
+.view-wrapper.active { display: block; background-color: #f9f9f9; }
 
 /* ── MAIN GRID (Surat Lamaran view) ──────────── */
 .main-grid-new {
@@ -600,7 +600,7 @@ textarea { min-height: 80px; resize: vertical; }
 /* ── FILE UPLOAD AREA ────────────────────────── */
 .file-input { padding: 0.5rem; }
 .upload-area {
-  background: #f0f9ff;
+  background: #f9f9f9;
   border-radius: var(--radius-sm);
   padding: 1rem;
   border: 1px solid var(--border);
@@ -699,7 +699,7 @@ textarea { min-height: 80px; resize: vertical; }
 @media (max-width: 480px) { .form-footer { grid-template-columns: 1fr; } }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  background: #1668dc;
   color: #fff;
   border: none;
   padding: 0.75rem 1.25rem;
