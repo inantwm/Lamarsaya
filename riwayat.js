@@ -404,6 +404,9 @@ function pasangNavigasi() {
     const riwayatView = $("#view-riwayat");
     if (view === "riwayat") {
       e.preventDefault();
+      // Ingat view terakhir agar refresh tetap di Riwayat (kunci yang sama
+      // dengan ACTIVE_VIEW_KEY di script.js)
+      try { localStorage.setItem("lamarsaya_active_view", "riwayat"); } catch (err) {}
       $$(".view-wrapper").forEach((v) => v.classList.toggle("active", v.id === "view-riwayat"));
       $$(".nav-view-link").forEach((b) =>
         b.classList.toggle("active", b.getAttribute("data-view") === "riwayat")
@@ -414,6 +417,7 @@ function pasangNavigasi() {
       if (burger) burger.classList.remove("is-open");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (riwayatView) {
+      try { localStorage.setItem("lamarsaya_active_view", view); } catch (err) {}
       riwayatView.classList.remove("active");
       $$('.nav-view-link[data-view="riwayat"]').forEach((b) => b.classList.remove("active"));
     }
@@ -428,6 +432,16 @@ async function mulai() {
   suntikStyle();
   suntikUI();
   pasangNavigasi();
+
+  // Pulihkan view Riwayat bila itu view terakhir sebelum refresh
+  try {
+    if (localStorage.getItem("lamarsaya_active_view") === "riwayat") {
+      $$(".view-wrapper").forEach((v) => v.classList.toggle("active", v.id === "view-riwayat"));
+      $$(".nav-view-link").forEach((b) =>
+        b.classList.toggle("active", b.getAttribute("data-view") === "riwayat")
+      );
+    }
+  } catch (err) {}
 
   const statusEl = $("#lsrAccountDesc");
   const areaEl = $("#lsrAccountArea");

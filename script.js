@@ -8,6 +8,7 @@
   const SAVE_KEY = "lamarsaya_form_data";
   const SIGNATURE_KEY = "lamarsaya_signature_data";
   const SIGNATURE_MODE_KEY = "lamarsaya_signature_mode";
+  const ACTIVE_VIEW_KEY = "lamarsaya_active_view";
 
   const FORM_FIELDS = [
     { id: "namaPelamar", type: "text" },
@@ -1480,6 +1481,9 @@ ${d.nama}`;
       // Scroll to top so the new view starts at the header
       window.scrollTo({ top: 0, behavior: "smooth" });
 
+      // Ingat view terakhir agar refresh tetap di view ini
+      try { localStorage.setItem(ACTIVE_VIEW_KEY, targetView); } catch (err) {}
+
       // Update visibility of extra info fields based on view/template
       updateExtraInfoVisibility();
 
@@ -1488,6 +1492,18 @@ ${d.nama}`;
       }
     };
   });
+
+  // ── Pulihkan view terakhir sebelum refresh ──────────
+  // Tanpa ini, refresh selalu kembali ke Surat Lamaran karena itulah
+  // view aktif bawaan di HTML. View "riwayat" dipulihkan oleh riwayat.js
+  // (tautan & view-nya dibuat belakangan oleh modul itu).
+  try {
+    const savedView = localStorage.getItem(ACTIVE_VIEW_KEY);
+    if (savedView && savedView !== "surat") {
+      const savedBtn = document.querySelector(`.nav-view-link[data-view="${savedView}"]`);
+      if (savedBtn && document.getElementById(`view-${savedView}`)) savedBtn.click();
+    }
+  } catch (err) {}
 
   // ── Settings Slide-Over Panel ────────────────────────
   const settingsNavBtn  = document.getElementById("settingsNavBtn");
