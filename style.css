@@ -1123,10 +1123,16 @@ html.dark .cd-option.selected .cd-option-name { color: var(--primary); }
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  /* Panel tertutup harus visibility:hidden — kalau hanya digeser translateX,
+     panel tetap "terlihat" oleh browser HP dan bikin halaman melebar ke kanan
+     (overflow horizontal) walau panelnya di luar layar. */
+  visibility: hidden;
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1), visibility 0s linear 0.32s;
 }
 .settings-panel.open {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1), visibility 0s;
 }
 
 .settings-panel-header {
@@ -1532,3 +1538,19 @@ html.dark .fu-file-icon { background: #1f2937; color: #9ca3af; }
 html.dark .fu-remove:hover { background: #1f2937; color: #d1d5db; }
 html.dark .fu-bar-track { background: #1f2937; }
 html.dark .fu-bar { background: var(--primary-light); }
+
+/* ── RESPONSIVE / ANTI-OVERFLOW (fix mobile 15 Nov 2026) ──
+   Halaman tidak boleh bisa digeser horizontal di HP:
+   - overflow-x: clip di html/body (clip, bukan hidden, supaya
+     header position:sticky tetap jalan)
+   - kolom grid pakai minmax(0,1fr) + min-width:0 di anak-anaknya,
+     supaya konten lebar tidak memaksa kolom melebar melewati layar */
+html, body { overflow-x: clip; }
+.main-grid-new { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .main-grid-new { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.form-section-new, .preview-section-new,
+.form-box, .preview-box, .card-inner { min-width: 0; }
+img, canvas, video { max-width: 100%; }
+.fu-drop-text { min-width: 0; }
