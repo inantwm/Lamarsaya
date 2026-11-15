@@ -325,18 +325,16 @@
             <div class="upload-area card-inner">
               <div class="input-row">
                 <label>Pilih Berkas Pendukung (CV, Foto, Ijazah, dll)</label>
-                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                  <input id="multiFileInp" type="file" class="file-input" accept="application/pdf,image/*" multiple
-                    style="display:none;" />
-                  <button type="button" class="btn-ghost" id="btnAddFiles"
-                    style="padding: 8px 15px; font-size: 0.85rem; width: 100%; border-style: dashed; background: #fff;">
-                    📁 Tambah Berkas (PDF / Gambar)
-                  </button>
+                <input id="multiFileInp" type="file" class="file-input" accept="application/pdf,image/*" multiple
+                  style="display:none;" />
+                <div id="btnAddFiles" class="fu-dropzone" role="button" tabindex="0"
+                  title="Klik atau tarik & letakkan berkas di sini">
+                  <span class="fu-drop-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg></span>
+                  <span class="fu-drop-text"><span class="fu-drop-strong">Tarik &amp; letakkan berkas di sini</span> atau <span class="fu-browse">pilih berkas</span><span class="fu-drop-sub">PDF / Gambar — bisa pilih banyak berkas sekaligus</span></span>
                 </div>
-                <div id="fileListContainer" style="display: flex; flex-direction: column; gap: 6px;">
+                <div id="fileListContainer" class="fu-list">
                   <!-- List of files will appear here -->
-                  <p id="noFilesMsg"
-                    style="font-size: 0.8rem; color: var(--text-light); text-align: center; padding: 10px; border: 1px dashed var(--border); border-radius: 8px;">
+                  <p id="noFilesMsg" class="fu-empty">
                     Belum ada berkas terpilih</p>
                 </div>
                 <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 10px;">💡 Urutan: Berkas yang

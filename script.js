@@ -670,6 +670,10 @@
   const fileListContainer = document.getElementById("fileListContainer");
   const noFilesMsg = document.getElementById("noFilesMsg");
 
+  // Berkas yang animasi progresnya sudah selesai (per render tidak diulang)
+  const fuDoneFiles = new Set();
+  function fuFileKey(file) { return file.name + "|" + file.size + "|" + (file.lastModified || 0); }
+
   function renderFileList() {
     fileListContainer.innerHTML = "";
     if (selectedFiles.length === 0) {
@@ -679,63 +683,93 @@
 
     selectedFiles.forEach((file, index) => {
       const row = document.createElement("div");
-      row.style.display = "flex";
-      row.style.alignItems = "center";
-      row.style.justifyContent = "space-between";
-      row.style.padding = "6px 10px";
-      row.style.background = "#fff";
-      row.style.border = "1px solid var(--border)";
-      row.style.borderRadius = "6px";
-      row.style.fontSize = "0.8rem";
+      row.className = "fu-item";
 
-      const nameContainer = document.createElement("div");
-      nameContainer.style.overflow = "hidden";
-      nameContainer.style.maxWidth = "70%";
+      const main = document.createElement("div");
+      main.className = "fu-item-main";
+
+      const icon = document.createElement("span");
+      icon.className = "fu-file-icon";
+      icon.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>';
+
+      const meta = document.createElement("div");
+      meta.className = "fu-file-meta";
 
       const name = document.createElement("span");
+      name.className = "fu-file-name";
       name.textContent = `${index + 1}. ${file.name}`;
-      name.style.display = "block";
-      name.style.overflow = "hidden";
-      name.style.textOverflow = "ellipsis";
-      name.style.whiteSpace = "nowrap";
+      name.title = file.name;
 
-      const size = document.createElement("span");
-      size.textContent = formatFileSize(file.size);
-      size.style.fontSize = "0.7rem";
-      size.style.color = "var(--text-light)";
-      size.style.display = "block";
+      const sub = document.createElement("p");
+      sub.className = "fu-file-sub";
+      const sizeSpan = document.createElement("span");
+      sizeSpan.textContent = formatFileSize(file.size);
+      const pct = document.createElement("span");
+      pct.className = "fu-pct";
+      pct.textContent = "0%";
+      sub.appendChild(sizeSpan);
+      sub.appendChild(document.createTextNode(" \u00B7 "));
+      sub.appendChild(pct);
 
-      nameContainer.appendChild(name);
-      nameContainer.appendChild(size);
+      meta.appendChild(name);
+      meta.appendChild(sub);
 
       const btnRemove = document.createElement("button");
       btnRemove.type = "button";
-      btnRemove.textContent = "✕";
-      btnRemove.style.border = "none";
-      btnRemove.style.background = "#fee2e2";
-      btnRemove.style.color = "#dc2626";
-      btnRemove.style.borderRadius = "4px";
-      btnRemove.style.padding = "2px 8px";
-      btnRemove.style.cursor = "pointer";
-      btnRemove.style.fontWeight = "bold";
+      btnRemove.className = "fu-remove";
+      btnRemove.setAttribute("aria-label", "Hapus berkas");
+      btnRemove.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
       btnRemove.onclick = async () => {
-        console.log(`🗑️ Removing file: ${file.name}`);
+        console.log(`\uD83D\uDDD1\uFE0F Removing file: ${file.name}`);
+        fuDoneFiles.delete(fuFileKey(file));
         selectedFiles.splice(index, 1);
         renderFileList();
-        
+
         try {
           await saveFilesToDB(selectedFiles);
           showAutoSaveIndicator();
-          console.log("✅ File removed and IndexedDB updated");
+          console.log("\u2705 File removed and IndexedDB updated");
         } catch (error) {
-          console.error("❌ Error updating IndexedDB after remove:", error);
+          console.error("\u274C Error updating IndexedDB after remove:", error);
           // Don't show alert for remove errors, just log
         }
       };
 
-      row.appendChild(nameContainer);
-      row.appendChild(btnRemove);
+      main.appendChild(icon);
+      main.appendChild(meta);
+      main.appendChild(btnRemove);
+
+      const track = document.createElement("div");
+      track.className = "fu-bar-track";
+      const bar = document.createElement("div");
+      bar.className = "fu-bar";
+      track.appendChild(bar);
+
+      row.appendChild(main);
+      row.appendChild(track);
       fileListContainer.appendChild(row);
+
+      // Progres: berkas lama/restore langsung Selesai; berkas baru dianimasikan 0 -> 100%
+      const key = fuFileKey(file);
+      if (fuDoneFiles.has(key)) {
+        bar.style.width = "100%";
+        pct.textContent = "Selesai";
+        pct.classList.add("fu-done");
+      } else {
+        let prog = 0;
+        const iv = setInterval(() => {
+          if (!document.body.contains(row)) { clearInterval(iv); return; }
+          prog = Math.min(100, prog + Math.random() * 18);
+          bar.style.width = prog + "%";
+          pct.textContent = Math.round(prog) + "%";
+          if (prog >= 100) {
+            clearInterval(iv);
+            fuDoneFiles.add(key);
+            pct.textContent = "Selesai";
+            pct.classList.add("fu-done");
+          }
+        }, 200);
+      }
     });
   }
 
@@ -747,68 +781,87 @@
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
   }
 
+  async function addFiles(files) {
+    if (!files || files.length === 0) return;
+
+    console.log(`\uD83D\uDCC1 Adding ${files.length} file(s)...`);
+    selectedFiles = [...selectedFiles, ...files];
+
+    // Render immediately for better UX
+    renderFileList();
+
+    try {
+      await saveFilesToDB(selectedFiles);
+      showAutoSaveIndicator();
+      console.log("\u2705 Files saved successfully!");
+
+      // VERIFY: Load back to confirm save
+      console.log("\uD83D\uDD0D Verifying save...");
+      const verifyFiles = await loadFilesFromDB();
+      console.log(`\u2705 Verification: ${verifyFiles.length} files in database`);
+
+      if (verifyFiles.length !== selectedFiles.length) {
+        console.warn(`\u26A0\uFE0F Mismatch! Expected ${selectedFiles.length}, got ${verifyFiles.length}`);
+      }
+
+    } catch (error) {
+      console.error("\u274C Error saving files:", error);
+      console.error("Error details:", {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
+
+      // Show more specific error message
+      let errorMsg = "\u26A0\uFE0F Gagal menyimpan file.\n\n";
+
+      if (error.name === "QuotaExceededError") {
+        errorMsg += "Storage penuh! Coba:\n";
+        errorMsg += "\u2022 Hapus file lama yang tidak digunakan\n";
+        errorMsg += "\u2022 Kompres file PDF sebelum upload\n";
+        errorMsg += "\u2022 Gunakan file dengan ukuran lebih kecil";
+      } else if (error.message && error.message.includes("aborted")) {
+        errorMsg += "Transaksi dibatalkan. Coba lagi.";
+      } else {
+        errorMsg += `Error: ${error.message || "Unknown error"}\n\n`;
+        errorMsg += "Coba:\n";
+        errorMsg += "\u2022 Refresh halaman dan coba lagi\n";
+        errorMsg += "\u2022 Gunakan file dengan ukuran lebih kecil\n";
+        errorMsg += "\u2022 Buka console (F12) untuk detail error";
+      }
+
+      alert(errorMsg);
+
+      // Rollback on error
+      selectedFiles = selectedFiles.filter(f => !files.includes(f));
+      renderFileList();
+    }
+  }
+
   if (btnAddFiles) {
     btnAddFiles.onclick = () => multiFileInp.click();
+    btnAddFiles.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); multiFileInp.click(); }
+    };
     multiFileInp.onchange = async (e) => {
       const files = Array.from(e.target.files);
-      
-      if (files.length === 0) return;
-      
-      console.log(`📁 Adding ${files.length} file(s)...`);
-      selectedFiles = [...selectedFiles, ...files];
-      
-      // Render immediately for better UX
-      renderFileList();
-      
-      try {
-        await saveFilesToDB(selectedFiles);
-        showAutoSaveIndicator();
-        console.log("✅ Files saved successfully!");
-        
-        // VERIFY: Load back to confirm save
-        console.log("🔍 Verifying save...");
-        const verifyFiles = await loadFilesFromDB();
-        console.log(`✅ Verification: ${verifyFiles.length} files in database`);
-        
-        if (verifyFiles.length !== selectedFiles.length) {
-          console.warn(`⚠️ Mismatch! Expected ${selectedFiles.length}, got ${verifyFiles.length}`);
-        }
-        
-      } catch (error) {
-        console.error("❌ Error saving files:", error);
-        console.error("Error details:", {
-          name: error.name,
-          message: error.message,
-          stack: error.stack
-        });
-        
-        // Show more specific error message
-        let errorMsg = "⚠️ Gagal menyimpan file.\n\n";
-        
-        if (error.name === "QuotaExceededError") {
-          errorMsg += "Storage penuh! Coba:\n";
-          errorMsg += "• Hapus file lama yang tidak digunakan\n";
-          errorMsg += "• Kompres file PDF sebelum upload\n";
-          errorMsg += "• Gunakan file dengan ukuran lebih kecil";
-        } else if (error.message && error.message.includes("aborted")) {
-          errorMsg += "Transaksi dibatalkan. Coba lagi.";
-        } else {
-          errorMsg += `Error: ${error.message || "Unknown error"}\n\n`;
-          errorMsg += "Coba:\n";
-          errorMsg += "• Refresh halaman dan coba lagi\n";
-          errorMsg += "• Gunakan file dengan ukuran lebih kecil\n";
-          errorMsg += "• Buka console (F12) untuk detail error";
-        }
-        
-        alert(errorMsg);
-        
-        // Rollback on error
-        selectedFiles = selectedFiles.filter(f => !files.includes(f));
-        renderFileList();
-      }
-      
       multiFileInp.value = "";
+      await addFiles(files);
     };
+    // Tarik & letakkan berkas langsung ke dropzone
+    btnAddFiles.addEventListener("dragover", (e) => { e.preventDefault(); btnAddFiles.classList.add("fu-drag"); });
+    btnAddFiles.addEventListener("dragleave", () => btnAddFiles.classList.remove("fu-drag"));
+    btnAddFiles.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      btnAddFiles.classList.remove("fu-drag");
+      const dropped = Array.from(e.dataTransfer.files || []);
+      const accepted = dropped.filter(f => f.type === "application/pdf" || f.type.startsWith("image/"));
+      if (dropped.length > 0 && accepted.length === 0) {
+        alert("\u26A0\uFE0F Berkas tidak didukung. Gunakan file PDF atau gambar.");
+        return;
+      }
+      await addFiles(accepted);
+    });
   }
 
   // Load files from IndexedDB on page load
@@ -822,6 +875,7 @@
       console.log(`📂 Got ${files.length} files from database`);
       
       if (files.length > 0) {
+        files.forEach(f => fuDoneFiles.add(fuFileKey(f)));
         selectedFiles = files;
         console.log("📋 Files assigned to selectedFiles:", selectedFiles.map(f => f.name));
         renderFileList();
@@ -1723,6 +1777,7 @@ ${d.nama}`;
         await clearFilesFromDB();
         console.log("✅ Database cleared");
         selectedFiles = [];
+        fuDoneFiles.clear();
         renderFileList();
       } catch (e) {
         console.error("❌ Error:", e);
