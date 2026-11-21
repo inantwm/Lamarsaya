@@ -305,7 +305,7 @@ html, body {
   padding: 1.25rem 0;
   min-height: calc(100vh - 60px);
 }
-.view-wrapper.active { display: block; background: transparent; }
+.view-wrapper.active { display: block; background-color: #f9f9f9; }
 
 /* ── MAIN GRID (Surat Lamaran view) ──────────── */
 .main-grid-new {
@@ -1559,8 +1559,8 @@ img, canvas, video { max-width: 100%; }
    Penyebab bug: .view-wrapper.active dikunci background
    terang #f9f9f9 tanpa override dark, jadi latar halaman
    tetap putih di mode malam menutupi gradasi gelap body.
-   Sekarang wrapper transparan di semua mode (gradasi body
-   yang tampil), plus kunci eksplisit khusus dark. */
+   Mode terang tetap #f9f9f9 seperti semula; khusus dark
+   wrapper dibuat transparan agar gradasi gelap body tampil. */
 html.dark { color-scheme: dark; background: #0b1120; }
 html.dark .app-container,
 html.dark .view-wrapper,
