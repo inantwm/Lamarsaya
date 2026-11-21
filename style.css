@@ -305,7 +305,7 @@ html, body {
   padding: 1.25rem 0;
   min-height: calc(100vh - 60px);
 }
-.view-wrapper.active { display: block; background-color: #f9f9f9; }
+.view-wrapper.active { display: block; background: transparent; }
 
 /* ── MAIN GRID (Surat Lamaran view) ──────────── */
 .main-grid-new {
@@ -1554,3 +1554,14 @@ html, body { overflow-x: clip; }
 .form-box, .preview-box, .card-inner { min-width: 0; }
 img, canvas, video { max-width: 100%; }
 .fu-drop-text { min-width: 0; }
+
+/* ── DARK MODE PAGE BACKGROUND FIX (21 Nov 2026) ──
+   Penyebab bug: .view-wrapper.active dikunci background
+   terang #f9f9f9 tanpa override dark, jadi latar halaman
+   tetap putih di mode malam menutupi gradasi gelap body.
+   Sekarang wrapper transparan di semua mode (gradasi body
+   yang tampil), plus kunci eksplisit khusus dark. */
+html.dark { color-scheme: dark; background: #0b1120; }
+html.dark .app-container,
+html.dark .view-wrapper,
+html.dark .view-wrapper.active { background: transparent !important; }
