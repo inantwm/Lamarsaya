@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="shortcut icon" href="icon-192.png" />
 
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Apply dark mode early to prevent flash of light theme -->
@@ -105,7 +105,7 @@
     <div id="view-surat" class="view-wrapper active">
       <div class="page-heading">
         <h1>Buat Surat Lamaran</h1>
-        <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Isi data pribadi & perusahaan.</li><li>Pilih lampiran, atur urutan halaman berkas.</li><li>Klik Buat Surat + Preview, cek hasilnya.</li><li>Unduh PDF gabungan.</li></ol></details>
+        <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Isi data pribadi & perusahaan.</li><li>Pilih lampiran, atur urutan halaman berkas.</li><li>Klik Preview, cek hasilnya.</li><li>Klik Download PDF untuk menyimpan.</li></ol></details>
       </div>
       <main class="main-grid-new">
         <section id="form-section" class="form-section-new">
@@ -401,23 +401,19 @@
 
           <div class="form-box organizer-box" id="organizerBox">
             <h3>Berkas — per Halaman</h3>
-            <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Geser slider / seret thumbnail untuk atur urutan halaman.</li><li>Putar atau hapus per halaman.</li><li>Klik Gabung Jadi 1 PDF untuk mengunduh.</li></ol></details>
+            <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Geser slider / seret thumbnail untuk atur urutan halaman.</li><li>Putar atau hapus per halaman.</li><li>Klik Download PDF di bawah untuk menyimpan.</li></ol></details>
             <p class="org-hint">Geser slider / seret thumbnail untuk atur urutan halaman. Putar atau hapus per halaman.</p>
             <div class="org-slider-wrap">
               <button type="button" class="org-nav" id="orgPrev" aria-label="Geser slider ke kiri">‹</button>
               <div class="org-slider" id="orgSlider"></div>
               <button type="button" class="org-nav org-nav-next" id="orgNext" aria-label="Geser slider ke kanan">›</button>
             </div>
-            <div class="org-actions">
-              <button type="button" class="btn-ghost" id="orgAdd">+ Tambah Berkas</button>
-              <button type="submit" form="formLamaran" class="btn-primary">Gabung Jadi 1 PDF</button>
-            </div>
           </div>
           <!-- BOX 5: ACTIONS -->
           <div class="form-box form-actions-box unduh-box">
-            <h3 class="unduh-title">Unduh Hasil</h3><p class="unduh-sub">Surat dan berkas lampiran digabung jadi 1 file PDF.</p><div class="form-footer">
-              <button type="button" class="btn-ghost" id="btnPreview">Buat Surat + Preview</button>
-              <button type="submit" form="formLamaran" class="btn-primary">Unduh PDF Gabungan</button>
+            <div class="form-footer">
+              <button type="button" class="btn-ghost" id="btnPreview">Preview</button>
+              <button type="submit" form="formLamaran" class="btn-primary">Download PDF</button>
             </div>
           </div>
                 </section>
@@ -432,7 +428,7 @@
         <div class="email-section">
           <div class="section-header" style="justify-content: space-between;">
             <div>
-              <h2>Isi Email Lamaran</h2><details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Unduh PDF gabungan.</li><li>Buka email kamu, buat email baru ke HR.</li><li>Tempel subjek & isi dari halaman ini.</li><li>Lampirkan PDF, kirim dari email kamu sendiri.</li></ol></details>
+              <h2>Isi Email Lamaran</h2><details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Download PDF dari bagian Buat Surat.</li><li>Buka email kamu, buat email baru ke HR.</li><li>Tempel subjek & isi dari halaman ini.</li><li>Lampirkan PDF, kirim dari email kamu sendiri.</li></ol></details>
               
               <p style="font-size: 0.75rem; color: #f59e0b; font-weight: 500; margin-top: 4px;">💡 Tip: Gunakan "Salin
                 Teks" untuk menjaga agar format tabel tetap rapi di Outlook/Gmail.</p>
@@ -549,17 +545,10 @@
                 </svg>
                 Salin Teks
               </button>
-              <button type="button" class="btn-primary" id="btnCopySubject">Salin Subjek</button><button type="button" class="btn-ghost" id="btnCopyBoth">Salin Subjek + Isi</button>
+              
             </div>
           </div>
         </div>
-        <aside class="email-side">
-          <div class="form-box side-card"><h3>File Lampiran</h3><p class="side-note">PDF gabungan yang dilampirkan ke email kamu.</p>
-          <button type="submit" form="formLamaran" class="btn-primary" style="width:100%;">Unduh PDF Gabungan</button></div>
-          <div class="form-box side-card"><h3>Pengiriman dari Email Kamu</h3><ul class="kirim-list">
-          <li>Tempel subjek dan isi di atas ke email baru.</li><li>Lampirkan PDF gabungan hasil unduhan.</li>
-          <li>Kirim ke alamat HR perusahaan tujuan.</li><li>Pengiriman tetap dari akun kamu sendiri.</li></ul></div>
-        </aside>
       </div>
       </div>
     </div>
@@ -692,7 +681,7 @@
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=10"></script>
   
   <!-- Hermes Agent API - Simple Version -->
   <script src="hermes-simple.js?v=4"></script>
@@ -961,28 +950,7 @@
       });
     })();
   </script>
-  <script type="module" src="riwayat.js"></script>
-  <script>
-    // Salin subjek email
-    var btnSubjek = document.getElementById('btnCopySubject');
-    if (btnSubjek) btnSubjek.addEventListener('click', function () {
-      var s = document.getElementById('emailSubjectPreview');
-      var teks = s ? s.textContent.trim() : '';
-      if (navigator.clipboard && teks) navigator.clipboard.writeText(teks).then(function () {
-        var lama = btnSubjek.textContent; btnSubjek.textContent = 'Tersalin!';
-        setTimeout(function () { btnSubjek.textContent = lama; }, 2000);
-      });
-    });
-    var btnBoth=document.getElementById('btnCopyBoth');
-    if(btnBoth)btnBoth.addEventListener('click',function(){
-      var s=document.getElementById('emailSubjectPreview');
-      var b=document.getElementById('emailPreviewBox');
-      var teks=(s?s.textContent.trim():'')+'\n\n'+(b?b.innerText.trim():'');
-      if(navigator.clipboard)navigator.clipboard.writeText(teks).then(function(){
-        var lama=btnBoth.textContent;btnBoth.textContent='Tersalin!';
-        setTimeout(function(){btnBoth.textContent=lama;},2000);});
-    });
-  </script>
+  <script type="module" src="riwayat.js?v=10"></script>
 </body>
 
 </html>

@@ -809,7 +809,7 @@
     pageState.forEach((pg, i) => {
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;
       card.innerHTML = `<div class="org-thumb">
-          <img class="org-img" alt="" style="transform:rotate(${pg.rot}deg);display:none">
+          <img class="org-img" alt="" style="display:none">
           <span class="org-placeholder"><b>${pg.label.slice(0,14).toUpperCase()}</b>
           <span class="org-lines"><i></i><i></i><i></i><i></i><i></i></span></span>
           <span class="org-handle">⠿</span>
@@ -840,16 +840,27 @@
   // Thumbnail halaman asli (PDF via pdf.js, gambar via object URL)
   const orgThumbCache = new Map(); const orgDocCache = new Map(); let orgWorkerPromise = null;
   async function fillOrgThumb(pg, card) {
-    if (pg.kind !== "file") return;
+    const thumb = card.querySelector(".org-thumb");
+    // Surat = A4 potret; halaman berkas mengikuti rasio aslinya (di-set setelah render)
+    if (pg.kind !== "file") { thumb.style.aspectRatio = "210 / 297"; return; }
     const file = selectedFiles[pg.fileIdx]; if (!file) return;
     const img = card.querySelector(".org-img"); const ph = card.querySelector(".org-placeholder");
-    const key = [file.name, file.size, file.lastModified || 0, pg.pageIdx].join("|");
+    const key = [file.name, file.size, file.lastModified || 0, pg.pageIdx, pg.rot].join("|");
     try {
-      let url = orgThumbCache.get(key);
-      if (!url) {
+      let entry = orgThumbCache.get(key);
+      if (!entry) {
         const ext = file.name.split(".").pop().toLowerCase();
         if (["png","jpg","jpeg","webp","gif"].includes(ext)) {
-          url = URL.createObjectURL(file);
+          const bmp = await createImageBitmap(file);
+          const swap = pg.rot % 180 !== 0;
+          const cv = document.createElement("canvas");
+          cv.width = swap ? bmp.height : bmp.width;
+          cv.height = swap ? bmp.width : bmp.height;
+          const ctx = cv.getContext("2d");
+          ctx.translate(cv.width/2, cv.height/2);
+          ctx.rotate(pg.rot * Math.PI/180);
+          ctx.drawImage(bmp, -bmp.width/2, -bmp.height/2);
+          entry = { url: cv.toDataURL("image/jpeg", 0.82), ratio: cv.width + " / " + cv.height };
         } else if (ext === "pdf" && window.pdfjsLib) {
           if (!orgWorkerPromise) orgWorkerPromise = fetch(
             "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")
@@ -860,24 +871,24 @@
             orgDocCache.set(dkey, window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise);
           const pdf = await orgDocCache.get(dkey);
           const page = await pdf.getPage(pg.pageIdx + 1);
-          const vp0 = page.getViewport({ scale: 1 });
-          const vp = page.getViewport({ scale: 300 / vp0.width });
+          const vp0 = page.getViewport({ scale: 1, rotation: pg.rot });
+          const vp = page.getViewport({ scale: 360 / vp0.width, rotation: pg.rot });
           const cv = document.createElement("canvas");
           cv.width = vp.width; cv.height = vp.height;
           await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-          url = cv.toDataURL("image/jpeg", 0.82);
+          entry = { url: cv.toDataURL("image/jpeg", 0.82), ratio: vp0.width + " / " + vp0.height };
         } else return;
-        orgThumbCache.set(key, url);
+        orgThumbCache.set(key, entry);
       }
       if (!card.isConnected) return;
-      img.src = url; img.style.display = "block"; if (ph) ph.style.display = "none";
-    } catch (e) { /* placeholder tetap tampil bila render gagal */ }
+      thumb.style.aspectRatio = entry.ratio;
+      img.src = entry.url; img.style.display = "block"; if (ph) ph.style.display = "none";
+    } catch (e) { console.warn("[organizer] thumbnail gagal:", e); }
   }
   document.getElementById("orgPrev")?.addEventListener("click", () =>
     document.getElementById("orgSlider")?.scrollBy({ left: -300, behavior: "smooth" }));
   document.getElementById("orgNext")?.addEventListener("click", () =>
     document.getElementById("orgSlider")?.scrollBy({ left: 300, behavior: "smooth" }));
-  document.getElementById("orgAdd")?.addEventListener("click", () => multiFileInp.click());
   window.__lsrPages = () => pageState;
 
   function formatFileSize(bytes) {
