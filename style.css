@@ -1720,3 +1720,14 @@ select:not([style*="display:none"]){-webkit-appearance:none;appearance:none;padd
 @media(max-width:760px){.org-card{flex-basis:118px}}
 .org-card{min-width:0;width:124px}
 @media(max-width:760px){.org-card{width:118px}}
+
+/* === Perbaikan 2026-12-19: logo header utuh, tidak kepotong ===
+   Isi logo di file 512x512: x0..394, y193..318 (mepet tepi kiri file).
+   Container diberi padding 3px keliling isi logo agar border monogram
+   tidak terpotong overflow. Desktop isi ~94x30, mobile ~88x28. */
+.header-brand{width:100px;height:36px;overflow:hidden;position:relative;flex:0 0 auto}
+.header-brand .logo-img{position:absolute;left:3px;top:-43px;width:122px;height:122px;object-fit:contain;margin:0}
+@media(max-width:768px){
+  .header-brand{width:94px;height:34px}
+  .header-brand .logo-img{left:3px;top:-40px;width:114px;height:114px}
+}
