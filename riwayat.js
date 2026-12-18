@@ -305,7 +305,7 @@ function suntikUI() {
           <div class="section-header">
             <div>
               <h2>Riwayat Pengiriman</h2>
-              <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev">⌄</span></summary>
+              <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
               <ol><li>Kirim lamaran dari email kamu sendiri.</li><li>Klik Tandai Sudah Terkirim di Isi Email.</li><li>PT tujuan, posisi, dan tanggal tercatat di sini.</li></ol></details>
               <p style="font-size:.85rem;color:var(--text-light);font-weight:400;">
                 Lamaran yang sudah dikirim ke perusahaan/PT tujuan.

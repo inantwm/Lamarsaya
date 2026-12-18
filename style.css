@@ -1685,3 +1685,27 @@ input[type=text],input[type=email],input[type=tel],input[type=date],input[type=n
   .email-preview-box{padding:16px;overflow-x:auto}
   .cp-hint{display:none}
 }
+
+
+/* === Perbaikan 2026-12-18 malam: chevron SVG profesional + logo proporsional === */
+/* Logo: file 512x512, isi logo 395x126 di y193..319.
+   Tampil 118px desktop (isi ~91x29), 104px mobile (isi ~80x26). */
+.header-brand{width:118px;height:30px;overflow:hidden;position:relative;flex:0 0 auto}
+.header-brand .logo-img{position:absolute;left:0;top:-44px;width:118px;height:118px;object-fit:contain;margin:0}
+@media(max-width:768px){
+  .header-brand{width:104px;height:27px}
+  .header-brand .logo-img{top:-39px;width:104px;height:104px}
+  .header-container{height:54px;padding:0 1rem;gap:.75rem}
+}
+/* Chevron Cara Pakai: badge lingkaran + SVG stroke, bukan karakter teks */
+.cp-chev{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#dbeafe;color:#1d4ed8;transition:transform .25s ease,background .15s ease}
+.cp-chev svg{width:16px;height:16px;display:block}
+.cara-pakai-dd summary:hover .cp-chev{background:#bfdbfe}
+.cara-pakai-dd[open] .cp-chev{transform:rotate(180deg);background:#2563eb;color:#fff}
+html.dark .cp-chev{background:#1e3a5f;color:#93c5fd}
+html.dark .cara-pakai-dd[open] .cp-chev{background:#2563eb;color:#fff}
+/* Konsistensi chevron dropdown lain: ukuran sama, warna sama */
+.cd-trigger svg{width:18px;height:18px;color:#2563eb}
+.mobile-nav-trigger svg{width:18px;height:18px;color:#2563eb}
+/* Select native: chevron SVG yang sama */
+select:not([style*="display:none"]){-webkit-appearance:none;appearance:none;padding-right:2.5rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;background-size:16px 16px}
