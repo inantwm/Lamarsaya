@@ -3,7 +3,7 @@
 // Handles caching & offline support
 // =====================================================
 
-const CACHE_NAME = 'lamarsaya-v5';
+const CACHE_NAME = 'lamarsaya-v6';
 const OFFLINE_URL = './index.html';
 
 const PRECACHE_ASSETS = [

@@ -341,6 +341,46 @@ function suntikUI() {
     actions.classList.add("lsr-actions");
   }
 
+  // 4b) Kolom Email Perusahaan (tujuan kirim langsung via Gmail) tepat di
+  //     atas blok "Aktifkan Kustomisasi Subjek Email" — urutan tab Isi Email
+  //     jadi: email penerima -> subjek -> isi -> tombol kirim (permintaan
+  //     user 31 Okt 2026). Nilai tersimpan lokal supaya tidak perlu diketik
+  //     ulang; catatan riwayat tetap membaca PT & posisi dari form Surat.
+  const cbSubjek = $("#useCustomEmailSubject");
+  const blokSubjek = cbSubjek ? cbSubjek.closest(".card-inner") : null;
+  const actions2 = $(".email-actions");
+  if ((blokSubjek || actions2) && !$("#lsrEmailTujuan")) {
+    const row = document.createElement("div");
+    row.className = "input-row";
+    row.id = "lsrTujuanRow";
+    row.style.marginBottom = "1.5rem";
+    row.innerHTML = `
+      <label for="lsrEmailTujuan">Email Perusahaan — Tujuan Kirim Langsung (Gmail)</label>
+      <input id="lsrEmailTujuan" type="email" placeholder="contoh: hrd@perusahaan.co.id" autocomplete="off">
+      <p style="font-size:0.75rem;color:var(--text-light);margin-top:6px;">
+        Kalau kolom ini diisi dan kamu sudah login + token Gmail aktif, tombol
+        <b>Kirim Email</b> mengirim langsung dari Gmail kamu — PDF terakhir yang
+        kamu buat ikut terlampir. Kalau kosong, tombolnya berperilaku seperti
+        biasa (membuka aplikasi email).
+      </p>`;
+    if (blokSubjek) {
+      blokSubjek.parentElement.insertBefore(row, blokSubjek);
+    } else {
+      // Cadangan bila blok subjek tidak ditemukan: posisi lama di atas
+      // tombol-tombol aksi.
+      actions2.parentElement.insertBefore(row, actions2);
+    }
+    const inp = $("#lsrEmailTujuan", row);
+    try {
+      inp.value = localStorage.getItem("lsr_email_tujuan") || "";
+    } catch {}
+    inp.addEventListener("input", () => {
+      try {
+        localStorage.setItem("lsr_email_tujuan", inp.value.trim());
+      } catch {}
+    });
+  }
+
   // 5) Kotak peringatan dobel di bawah kolom Nama Perusahaan
   const namaPT = $("#namaPT");
   if (namaPT && !$("#lsrDupWarn")) {
@@ -588,11 +628,12 @@ async function mulai() {
           </div>
         </div>
         <button type="button" class="btn-ghost" id="lsrBtnOut" style="width:100%;">Keluar</button>
-`;
+        <div id="lsrGmailBox" style="margin-top:14px;"></div>`;
       $("#lsrBtnOut").addEventListener("click", () => {
         lupaTokenGmail();
         fb.signOut(auth);
       });
+      renderGmailBox();
     } else {
       if (statusEl) statusEl.textContent = "Masuk dengan Google untuk menyimpan riwayat pengiriman lamaran per akun.";
       areaEl.innerHTML = `<button type="button" class="lsr-glass-btn" id="lsrBtnIn">${GOOGLE_G}<span>Masuk dengan Google</span></button>`;
@@ -702,7 +743,8 @@ async function mulai() {
                     try {
                       sessionStorage.setItem("lsr_gmail_token", JSON.stringify(gmailToken));
                     } catch {}
-                                  p.resolve(gmailToken.akses);
+                    renderGmailBox();
+                    p.resolve(gmailToken.akses);
                   } else {
                     p.reject(new Error("Google tidak menerbitkan token."));
                   }
@@ -769,6 +811,7 @@ async function mulai() {
     if (!sisaEl) return;
     const sisa = gmailToken.kedaluwarsa - Date.now();
     if (sisa <= 0) {
+      renderGmailBox();
       return;
     }
     sisaEl.textContent = fmtSisa(sisa);
