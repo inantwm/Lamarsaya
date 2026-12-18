@@ -808,9 +808,11 @@
     slider.innerHTML = "";
     pageState.forEach((pg, i) => {
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;
-      card.innerHTML = `<div class="org-thumb" style="transform:rotate(${pg.rot}deg)">
-          <span class="org-handle">⠿</span><b>${pg.label.slice(0,14).toUpperCase()}</b>
-          <span class="org-lines"><i></i><i></i><i></i><i></i><i></i></span>
+      card.innerHTML = `<div class="org-thumb">
+          <img class="org-img" alt="" style="transform:rotate(${pg.rot}deg);display:none">
+          <span class="org-placeholder"><b>${pg.label.slice(0,14).toUpperCase()}</b>
+          <span class="org-lines"><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="org-handle">⠿</span>
           <span class="org-num">${i+1}</span></div>
         <div class="org-label">Halaman ${i+1} — ${pg.label}</div>
         <div class="org-row"><button type="button" data-a="rot">Putar</button>
@@ -831,7 +833,45 @@
         const from = +e.dataTransfer.getData("text/plain");
         const [moved] = pageState.splice(from, 1); pageState.splice(i, 0, moved); renderOrganizer(); };
       slider.appendChild(card);
+      fillOrgThumb(pg, card);
     });
+  }
+
+  // Thumbnail halaman asli (PDF via pdf.js, gambar via object URL)
+  const orgThumbCache = new Map(); const orgDocCache = new Map(); let orgWorkerPromise = null;
+  async function fillOrgThumb(pg, card) {
+    if (pg.kind !== "file") return;
+    const file = selectedFiles[pg.fileIdx]; if (!file) return;
+    const img = card.querySelector(".org-img"); const ph = card.querySelector(".org-placeholder");
+    const key = [file.name, file.size, file.lastModified || 0, pg.pageIdx].join("|");
+    try {
+      let url = orgThumbCache.get(key);
+      if (!url) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (["png","jpg","jpeg","webp","gif"].includes(ext)) {
+          url = URL.createObjectURL(file);
+        } else if (ext === "pdf" && window.pdfjsLib) {
+          if (!orgWorkerPromise) orgWorkerPromise = fetch(
+            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")
+            .then(r => r.blob()).then(b => URL.createObjectURL(b));
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = await orgWorkerPromise;
+          const dkey = [file.name, file.size, file.lastModified || 0].join("|");
+          if (!orgDocCache.has(dkey))
+            orgDocCache.set(dkey, window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise);
+          const pdf = await orgDocCache.get(dkey);
+          const page = await pdf.getPage(pg.pageIdx + 1);
+          const vp0 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: 300 / vp0.width });
+          const cv = document.createElement("canvas");
+          cv.width = vp.width; cv.height = vp.height;
+          await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+          url = cv.toDataURL("image/jpeg", 0.82);
+        } else return;
+        orgThumbCache.set(key, url);
+      }
+      if (!card.isConnected) return;
+      img.src = url; img.style.display = "block"; if (ph) ph.style.display = "none";
+    } catch (e) { /* placeholder tetap tampil bila render gagal */ }
   }
   document.getElementById("orgPrev")?.addEventListener("click", () =>
     document.getElementById("orgSlider")?.scrollBy({ left: -300, behavior: "smooth" }));

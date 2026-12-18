@@ -1661,3 +1661,27 @@ input[type=text],input[type=email],input[type=tel],input[type=date],input[type=n
 .check-item .check-box-bg,.check-item .check-box-dot{display:none}
 .check-item input:checked ~ .check-box{background:#2563eb;border-color:#2563eb}
 .check-item input:checked ~ .check-box::after{content:"✓";color:#fff;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+/* === Perbaikan 2026-12-18: thumbnail asli, dropdown, email lebar === */
+.cara-pakai-dd{padding:0;overflow:hidden}
+.cara-pakai-dd summary{justify-content:space-between;gap:10px;padding:12px 16px;min-height:44px}
+.cp-title{flex:0 0 auto;font-size:.95rem}
+.cp-hint{flex:1;text-align:right;font-size:.8rem}
+.cp-chev{flex:0 0 auto;font-size:1.05rem;line-height:1;transition:transform .2s}
+.cara-pakai-dd[open ] .cp-chev{transform:rotate(180deg)}
+.cara-pakai-dd ol{margin:0;padding:2px 16px 14px 38px}
+.org-thumb{padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.org-img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.org-placeholder{padding:22px 10px 10px;width:100%;text-align:center}
+.org-handle,.org-num{z-index:2;box-shadow:0 1px 4px rgba(15,23,42,.18)}
+.email-view-container{max-width:1360px;padding:0;grid-template-columns:minmax(0,1fr) 340px}
+.email-section{min-width:0}
+.email-container{background:transparent!important;border:none!important;padding:0!important;box-shadow:none!important}
+@media(max-width:900px){
+  .email-view-container{grid-template-columns:minmax(0,1fr)}
+  .email-section{padding:18px 16px}
+  .email-section .section-header{flex-direction:column;align-items:stretch}
+  .email-section .card-inner{padding:16px}
+  .email-preview-box{padding:16px;overflow-x:auto}
+  .cp-hint{display:none}
+}
