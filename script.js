@@ -817,8 +817,8 @@
         <div class="org-label">Halaman ${i+1} — ${pg.label}</div>
         <div class="org-row"><button type="button" data-a="rot">Putar</button>
         <button type="button" data-a="del" class="org-del">Hapus</button></div>
-        <div class="org-row" style="margin-top:5px"><button type="button" data-a="left">◀ Geser</button>
-        <button type="button" data-a="right">Geser ▶</button></div>`;
+        <div class="org-row" style="margin-top:5px"><button type="button" data-a="left" class="org-move" aria-label="Geser halaman ke kiri">◀</button>
+        <button type="button" data-a="right" class="org-move" aria-label="Geser halaman ke kanan">▶</button></div>`;
       card.querySelectorAll("button").forEach(b => b.onclick = () => {
         const a = b.dataset.a;
         if (a === "rot") pg.rot = (pg.rot + 90) % 360;
@@ -832,6 +832,9 @@
       card.ondrop = e => { e.preventDefault();
         const from = +e.dataTransfer.getData("text/plain");
         const [moved] = pageState.splice(from, 1); pageState.splice(i, 0, moved); renderOrganizer(); };
+      const thumbEl = card.querySelector(".org-thumb");
+      thumbEl.title = "Klik untuk melihat halaman";
+      thumbEl.onclick = () => openPagePreview(pg, i);
       slider.appendChild(card);
       fillOrgThumb(pg, card);
     });
@@ -884,6 +887,78 @@
       thumb.style.aspectRatio = entry.ratio;
       img.src = entry.url; img.style.display = "block"; if (ph) ph.style.display = "none";
     } catch (e) { console.warn("[organizer] thumbnail gagal:", e); }
+  }
+  // Preview halaman besar saat thumbnail dipencet
+  async function renderPageLarge(pg) {
+    const file = selectedFiles[pg.fileIdx]; if (!file) return null;
+    const ext = file.name.split(".").pop().toLowerCase();
+    if (["png","jpg","jpeg","webp","gif"].includes(ext)) {
+      const bmp = await createImageBitmap(file);
+      const swap = pg.rot % 180 !== 0;
+      const cv = document.createElement("canvas");
+      cv.width = swap ? bmp.height : bmp.width;
+      cv.height = swap ? bmp.width : bmp.height;
+      const ctx = cv.getContext("2d");
+      ctx.translate(cv.width/2, cv.height/2);
+      ctx.rotate(pg.rot * Math.PI/180);
+      ctx.drawImage(bmp, -bmp.width/2, -bmp.height/2);
+      return cv.toDataURL("image/jpeg", 0.9);
+    }
+    if (ext === "pdf" && window.pdfjsLib) {
+      if (!orgWorkerPromise) orgWorkerPromise = fetch(
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")
+        .then(r => r.blob()).then(b => URL.createObjectURL(b));
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = await orgWorkerPromise;
+      const dkey = [file.name, file.size, file.lastModified || 0].join("|");
+      if (!orgDocCache.has(dkey))
+        orgDocCache.set(dkey, window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise);
+      const pdf = await orgDocCache.get(dkey);
+      const page = await pdf.getPage(pg.pageIdx + 1);
+      const vp0 = page.getViewport({ scale: 1, rotation: pg.rot });
+      const vp = page.getViewport({ scale: Math.min(1400 / vp0.width, 3), rotation: pg.rot });
+      const cv = document.createElement("canvas");
+      cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      return cv.toDataURL("image/jpeg", 0.9);
+    }
+    return null;
+  }
+  async function openPagePreview(pg, i) {
+    if (pg.kind !== "file") {
+      document.getElementById("btnPreview")?.click();
+      document.getElementById("preview-section")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    let overlay = document.getElementById("orgLightbox");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "orgLightbox"; overlay.className = "org-lightbox";
+      overlay.innerHTML = `<div class="org-lb-head"><span class="org-lb-title"></span>
+        <button type="button" class="org-lb-close" aria-label="Tutup preview">✕</button></div>
+        <div class="org-lb-body"><p class="org-lb-loading">Memuat halaman…</p>
+        <img class="org-lb-img" alt="Preview halaman" style="display:none"></div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay || e.target.closest(".org-lb-close")) overlay.style.display = "none";
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") overlay.style.display = "none";
+      });
+    }
+    overlay.querySelector(".org-lb-title").textContent = `Halaman ${i+1} — ${pg.label}`;
+    const img = overlay.querySelector(".org-lb-img");
+    const loading = overlay.querySelector(".org-lb-loading");
+    img.style.display = "none"; loading.style.display = "block";
+    loading.textContent = "Memuat halaman…";
+    overlay.style.display = "flex";
+    try {
+      const url = await renderPageLarge(pg);
+      if (!url) { loading.textContent = "Preview halaman ini tidak tersedia."; return; }
+      img.src = url; img.style.display = "block"; loading.style.display = "none";
+    } catch (e) {
+      console.warn("[organizer] preview gagal:", e);
+      loading.textContent = "Preview halaman gagal dimuat.";
+    }
   }
   document.getElementById("orgPrev")?.addEventListener("click", () =>
     document.getElementById("orgSlider")?.scrollBy({ left: -300, behavior: "smooth" }));
