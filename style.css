@@ -1565,3 +1565,99 @@ html.dark { color-scheme: dark; background: #0b1120; }
 html.dark .app-container,
 html.dark .view-wrapper,
 html.dark .view-wrapper.active { background: transparent !important; }
+
+/* ═══ Desain FigCraft v1.0.8 (2026-12-18) ═══ */
+:root{--primary:#2563eb;--primary-dark:#1d4ed8;--bg-app:#eef2f7;--border:#e2e8f0;--border-light:#e8eef5;--radius-lg:18px;--radius:12px;--text-main:#0f172a;--text-light:#64748b}
+html,body{background:#eef2f7;background-attachment:initial}
+.site-header{background:#fff;box-shadow:none;border-bottom:1px solid #e8eef5}
+.header-container{max-width:1360px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:16px}
+.header-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:#2563eb;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.brand-name{font-weight:800;font-size:21px;color:#0f172a;letter-spacing:-.02em}
+.brand-badge{background:#dbeafe;color:#2563eb;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.header-spacer{flex:1}
+.header-icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#334155;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.header-icon-btn:hover{background:#eff6ff;color:#2563eb}
+.tab-bar{max-width:1304px;margin:18px auto 0;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.06);display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.tab-link{flex:1;text-align:center;text-decoration:none;color:#475569;font-weight:700;font-size:14px;padding:10px 14px;border-radius:10px;white-space:nowrap}
+.tab-link:hover{background:#eff6ff;color:#2563eb}
+.tab-link.active{background:#2563eb;color:#fff}
+.tab-tagline{color:#94a3b8;font-size:12px;padding:0 10px;white-space:nowrap}
+.app-container{max-width:1360px;margin:0 auto;padding:22px 28px 48px}
+.page-heading h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.page-heading p{color:#64748b;font-size:14px;margin:2px 0 18px}
+.form-box,.preview-box{background:#fff;border:1px solid #e8eef5;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+.btn-primary{background:#2563eb;border-radius:10px;font-weight:700}
+.btn-primary:hover{background:#1d4ed8}
+.btn-ghost{border:1px solid #bfdbfe;color:#2563eb;background:#fff;border-radius:10px;font-weight:700}
+.badge-status{background:#dcfce7;color:#15803d;border-radius:999px;font-weight:700;padding:5px 14px;font-size:12px}
+.unduh-box{margin-top:18px}
+.unduh-title{font-size:19px;font-weight:800}
+.unduh-sub{color:#64748b;font-size:13px;margin:2px 0 14px}
+.unduh-box .form-footer{display:flex;gap:12px;flex-wrap:wrap}
+.unduh-box .form-footer button{flex:1}
+.email-view-container{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.email-side{display:flex;flex-direction:column;gap:22px}
+.side-card h3{font-size:19px;font-weight:800;margin-bottom:16px}
+.cara-pakai{list-style:none;counter-reset:cp;display:flex;flex-direction:column;gap:18px}
+.cara-pakai li{counter-increment:cp;position:relative;padding-left:52px}
+.cara-pakai li::before{content:counter(cp);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:999px;background:#2563eb;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cara-pakai strong{display:block;font-size:14px}
+.cara-pakai span{color:#64748b;font-size:12px}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:12px}
+.checklist li{position:relative;padding-left:34px;font-weight:600;font-size:14px;color:#94a3b8}
+.checklist li::before{content:"";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:6px;border:2px solid #cbd5e1;background:#fff}
+.checklist li.done{color:#0f172a}
+.checklist li.done::before{content:"✓";background:#2563eb;border-color:#2563eb;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.side-note{color:#94a3b8;font-size:12px;margin-top:14px}
+@media(max-width:900px){.email-view-container{grid-template-columns:1fr}.tab-tagline{display:none}.app-container{padding:16px}.header-container{padding:12px 16px}.tab-bar{margin:12px 16px 0}}
+.app-container{background:transparent;box-shadow:none;border:none}
+.email-section{background:#fff;border:1px solid #e8eef5;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.05);padding:28px}
+.email-container{max-width:none!important;margin:0!important}
+.view-wrapper.active{background:transparent}
+.main-grid-new{padding:0}
+.email-view-container{width:100%}
+.email-section{order:1}.email-side{order:2}
+
+/* === Desain final FigCraft === */
+.cara-pakai-dd{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;margin:10px 0 16px}
+.cara-pakai-dd summary{cursor:pointer;display:flex;gap:16px;align-items:center;list-style:none}
+.cara-pakai-dd summary::-webkit-details-marker{display:none}
+.cp-title{color:#1d4ed8;font-weight:700}.cp-hint{color:#64748b;font-size:.85rem;flex:1}.cp-chev{color:#1d4ed8;font-weight:700}
+.cara-pakai-dd ol{margin:10px 0 4px 20px;color:#334155;font-size:.9rem;line-height:1.7}
+.info-dot{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;align-items:center;justify-content:center;font-size:.75rem}
+.lampiran-checks{display:flex;flex-direction:column;gap:6px}
+.check-box{border-radius:50%!important}
+.organizer-box{margin-top:16px}.org-hint{color:#64748b;font-size:.85rem}
+.org-slider-wrap{position:relative}
+.org-slider{display:flex;gap:14px;overflow-x:auto;padding:10px 4px 14px;scroll-snap-type:x mandatory;scrollbar-color:#2563eb #e9e4f5}
+.org-card{flex:0 0 132px;scroll-snap-align:start;text-align:center}
+.org-thumb{border:1px solid #cbd5e1;border-radius:10px;height:150px;padding:10px;background:#fff;position:relative;cursor:grab}
+.org-thumb .org-lines{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+.org-thumb .org-lines i{display:block;height:6px;border-radius:3px;background:#e2e8f0}
+.org-thumb b{font-size:.72rem;letter-spacing:.04em}
+.org-handle{position:absolute;left:6px;top:6px;color:#2563eb;background:#eff6ff;border-radius:6px;padding:1px 5px;font-size:.7rem}
+.org-num{position:absolute;right:8px;bottom:8px;background:#eff6ff;color:#1d4ed8;border-radius:8px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.org-label{font-weight:700;font-size:.8rem;margin:8px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.org-row button{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:3px 9px;font-size:.75rem;cursor:pointer}
+.org-row .org-del{color:#dc2626;background:#fff;border-color:#fecaca}
+.org-nav{position:absolute;top:70px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;font-size:1.2rem;cursor:pointer}
+#orgPrev{left:-8px}.org-nav-next{right:-8px;background:#2563eb;color:#fff}
+.org-actions{display:flex;gap:12px;margin-top:8px}.org-actions>*{flex:1}
+.kompres-slider{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:999px;background:linear-gradient(to right,#2563eb var(--fill,35%),#e9e4f5 var(--fill,35%));outline:none;margin:4px 0 14px}
+.kompres-slider::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:38px;border-radius:4px;background:#2563eb;cursor:pointer}
+.kompres-slider::-moz-range-thumb{width:7px;height:38px;border:none;border-radius:4px;background:#2563eb;cursor:pointer}
+.slider-label{font-weight:700;font-size:.9rem}
+.kirim-list{line-height:2;color:#334155;padding-left:18px}
+.btn-primary,.btn-ghost{border-radius:999px}
+@media(max-width:760px){.cp-hint{display:none}.org-card{flex-basis:118px}.org-actions{flex-direction:column}}
+.header-brand{width:150px;height:44px;overflow:hidden;flex:0 0 auto}
+.header-brand .logo-img{width:150px;height:150px;object-fit:contain;margin-top:-54px}
+.header-brand{position:relative}
+.header-brand .logo-img{position:absolute;left:0;top:-54px;margin:0}
+.check-item .check-box{width:26px;height:26px;border-radius:50%;border:2px solid #94a3b8;background:#fff;position:relative;flex:0 0 auto}
+.check-item .check-box-bg,.check-item .check-box-dot{display:none}
+.check-item input:checked ~ .check-box{background:#2563eb;border-color:#2563eb}
+.check-item input:checked ~ .check-box::after{content:"✓";color:#fff;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}

@@ -304,6 +304,13 @@
 
   compressPdfCheckbox.addEventListener("change", updateCompressionUI);
   updateCompressionUI();
+  [["compDpi","compDpiVal"],["compQuality","compQualityVal"]].forEach(([id,vid])=>{
+    const el=document.getElementById(id), lab=document.getElementById(vid);
+    if(!el) return;
+    const sync=()=>{ if(lab) lab.textContent=el.value;
+      const p=(el.value-el.min)/(el.max-el.min)*100; el.style.setProperty("--fill",p+"%"); };
+    el.addEventListener("input",sync); sync();
+  });
 
   // ── Custom Filename Logic UI ───────────────
   const useCustomFilenameCheckbox = document.getElementById("useCustomFilename");
@@ -675,6 +682,7 @@
   function fuFileKey(file) { return file.name + "|" + file.size + "|" + (file.lastModified || 0); }
 
   function renderFileList() {
+    rebuildPages();
     fileListContainer.innerHTML = "";
     if (selectedFiles.length === 0) {
       fileListContainer.appendChild(noFilesMsg);
@@ -772,6 +780,65 @@
       }
     });
   }
+
+
+  // ── Organizer berkas per halaman (slider) ───────────────
+  let pageState = [{ kind: "surat", label: "Surat", rot: 0 }];
+  let orgBuilding = false;
+  async function rebuildPages() {
+    if (orgBuilding) return; orgBuilding = true;
+    try {
+      const pages = [{ kind: "surat", label: "Surat", rot: 0 }];
+      for (let fi = 0; fi < selectedFiles.length; fi++) {
+        const file = selectedFiles[fi];
+        const ext = file.name.split(".").pop().toLowerCase();
+        let count = 1;
+        if (ext === "pdf" && window.PDFLib) {
+          try { count = (await window.PDFLib.PDFDocument.load(await file.arrayBuffer())).getPageCount(); } catch (e) {}
+        }
+        for (let p = 0; p < count; p++)
+          pages.push({ kind: "file", fileIdx: fi, pageIdx: p, label: file.name.replace(/\.[^.]+$/, ""), rot: 0 });
+      }
+      pageState = pages; renderOrganizer();
+    } finally { orgBuilding = false; }
+  }
+  function renderOrganizer() {
+    const slider = document.getElementById("orgSlider");
+    if (!slider) return;
+    slider.innerHTML = "";
+    pageState.forEach((pg, i) => {
+      const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;
+      card.innerHTML = `<div class="org-thumb" style="transform:rotate(${pg.rot}deg)">
+          <span class="org-handle">⠿</span><b>${pg.label.slice(0,14).toUpperCase()}</b>
+          <span class="org-lines"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="org-num">${i+1}</span></div>
+        <div class="org-label">Halaman ${i+1} — ${pg.label}</div>
+        <div class="org-row"><button type="button" data-a="rot">Putar</button>
+        <button type="button" data-a="del" class="org-del">Hapus</button></div>
+        <div class="org-row" style="margin-top:5px"><button type="button" data-a="left">◀ Geser</button>
+        <button type="button" data-a="right">Geser ▶</button></div>`;
+      card.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const a = b.dataset.a;
+        if (a === "rot") pg.rot = (pg.rot + 90) % 360;
+        if (a === "del") pageState.splice(i, 1);
+        if (a === "left" && i > 0) [pageState[i-1], pageState[i]] = [pageState[i], pageState[i-1]];
+        if (a === "right" && i < pageState.length-1) [pageState[i+1], pageState[i]] = [pageState[i], pageState[i+1]];
+        renderOrganizer();
+      });
+      card.ondragstart = e => e.dataTransfer.setData("text/plain", i);
+      card.ondragover = e => e.preventDefault();
+      card.ondrop = e => { e.preventDefault();
+        const from = +e.dataTransfer.getData("text/plain");
+        const [moved] = pageState.splice(from, 1); pageState.splice(i, 0, moved); renderOrganizer(); };
+      slider.appendChild(card);
+    });
+  }
+  document.getElementById("orgPrev")?.addEventListener("click", () =>
+    document.getElementById("orgSlider")?.scrollBy({ left: -300, behavior: "smooth" }));
+  document.getElementById("orgNext")?.addEventListener("click", () =>
+    document.getElementById("orgSlider")?.scrollBy({ left: 300, behavior: "smooth" }));
+  document.getElementById("orgAdd")?.addEventListener("click", () => multiFileInp.click());
+  window.__lsrPages = () => pageState;
 
   function formatFileSize(bytes) {
     if (bytes === 0) return '0 Bytes';
@@ -1025,8 +1092,8 @@
     badgeStatus.textContent = "Proses...";
     const isCompress = document.getElementById("compressPdf").checked;
 
-    const dpi = parseInt(document.getElementById("compDpi").value) || 150;
-    const qualityPct = parseInt(document.getElementById("compQuality").value) || 75;
+    const dpi = parseInt(document.getElementById("compDpi").value) || 110;
+    const qualityPct = parseInt(document.getElementById("compQuality").value) || 65;
 
     // Quality & MaxWidth calculation based on DPI
     // A4 width is 8.27 inches. 
@@ -1113,22 +1180,31 @@
 
       doc.setFont("times", "bold"); doc.text(d.nama, 190, y + 25, { align: "right" });
 
-      // Merge PDF
+      // Merge PDF mengikuti urutan organizer per halaman
       const master = await PDFDocument.create();
       const letterBytes = await doc.output("arraybuffer");
       const letterPdf = await PDFDocument.load(letterBytes);
-      const copiedPages = await master.copyPages(letterPdf, letterPdf.getPageIndices());
-      copiedPages.forEach(p => master.addPage(p));
-
-      for (const file of selectedFiles) {
-        const bytes = await file.arrayBuffer();
+      const pages = (window.__lsrPages && window.__lsrPages().length)
+        ? window.__lsrPages()
+        : [{ kind: "surat", rot: 0 }, ...selectedFiles.map((f, i) => ({ kind: "file", fileIdx: i, pageIdx: -1, rot: 0 }))];
+      const srcCache = {};
+      for (const pg of pages) {
+        if (pg.kind === "surat") {
+          const [p] = await master.copyPages(letterPdf, [0]);
+          if (pg.rot) p.setRotation(window.PDFLib.degrees(pg.rot));
+          master.addPage(p); continue;
+        }
+        const file = selectedFiles[pg.fileIdx];
+        if (!file) continue;
         const ext = file.name.split('.').pop().toLowerCase();
         if (ext === "pdf") {
-          const src = await PDFDocument.load(bytes);
-          const pgs = await master.copyPages(src, src.getPageIndices());
-          pgs.forEach(p => master.addPage(p));
+          if (!srcCache[pg.fileIdx]) srcCache[pg.fileIdx] = await PDFDocument.load(await file.arrayBuffer());
+          const src = srcCache[pg.fileIdx];
+          const idx = pg.pageIdx >= 0 ? [pg.pageIdx] : src.getPageIndices();
+          const pgs = await master.copyPages(src, idx);
+          pgs.forEach(p => { if (pg.rot) p.setRotation(window.PDFLib.degrees(pg.rot)); master.addPage(p); });
         } else if (["jpg", "jpeg", "png"].includes(ext)) {
-          let imgBytes = bytes;
+          let imgBytes = await file.arrayBuffer();
           if (isCompress) {
             badgeStatus.textContent = `Kompres ${file.name}...`;
             const compressedDataUrl = await compressImage(file, imgQuality, imgMaxWidth);
@@ -1137,12 +1213,13 @@
               imgBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer;
             }
           }
-
           const img = (ext === "png" && !isCompress) ? await master.embedPng(imgBytes) : await master.embedJpg(imgBytes);
           const page = master.addPage();
           const { width, height } = page.getSize();
           const sc = Math.min((width - 40) / img.width, (height - 40) / img.height);
-          page.drawImage(img, { x: (width - img.width * sc) / 2, y: (height - img.height * sc) / 2, width: img.width * sc, height: img.height * sc });
+          page.drawImage(img, { x: (width - img.width * sc) / 2, y: (height - img.height * sc) / 2,
+            width: img.width * sc, height: img.height * sc,
+            rotate: pg.rot ? window.PDFLib.degrees(pg.rot) : undefined });
         }
       }
 

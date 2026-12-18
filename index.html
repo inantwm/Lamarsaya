@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LamarSaya - Generator Surat Lamaran Modern</title>
+  <title>LamarSaya</title>
   <meta name="description"
     content="Buat surat lamaran kerja profesional dengan mudah dan cepat menggunakan LamarSaya." />
   <meta name="google-site-verification" content="vI_p0jmGHPBvNKuUOCiIqaMB2m4jS1nLG867ujdFiJM" />
@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="shortcut icon" href="icon-192.png" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Apply dark mode early to prevent flash of light theme -->
@@ -51,26 +51,14 @@
       </a>
 
       <!-- Desktop Nav -->
-      <nav aria-label="Global" class="header-nav">
-        <ul class="header-nav-list">
-          <li>
-            <a class="header-nav-link nav-view-link active" data-view="surat" href="#">Surat Lamaran</a>
-          </li>
-          <li>
-            <a class="header-nav-link nav-view-link" data-view="email" href="#">Isi Email</a>
-          </li>
-        </ul>
-      </nav>
+      <nav class="header-nav" aria-label="Utama"><ul class="header-nav-list">
+        <li><a href="#" class="header-nav-link nav-view-link active" data-view="surat">Buat Surat</a></li>
+        <li><a href="#" class="header-nav-link nav-view-link" data-view="email">Isi Email</a></li>
+      </ul></nav><span class="header-spacer"></span>
 
       <!-- Actions -->
       <div class="header-actions">
-        <button class="header-icon-btn" id="infoButton" aria-label="Petunjuk penggunaan">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-        </button>
+        
         <button class="header-icon-btn" id="settingsNavBtn" aria-label="Pengaturan">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -92,7 +80,7 @@
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                   <polyline points="14 2 14 8 20 8"></polyline>
                 </svg>
-                Surat Lamaran
+                Buat Surat
               </a>
               <a href="#" class="mobile-nav-item nav-view-link" data-view="email" role="menuitem">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -109,10 +97,16 @@
     </div>
   </header>
 
+  
+
   <div class="app-container">
 
     <!-- View 1: Surat Lamaran (Edit + Preview) -->
     <div id="view-surat" class="view-wrapper active">
+      <div class="page-heading">
+        <h1>Buat Surat Lamaran</h1>
+        <details class="cara-pakai-dd"><summary><span class="cp-title">▸ Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev">⌄</span></summary><ol><li>Isi data pribadi & perusahaan.</li><li>Pilih lampiran, atur urutan halaman berkas.</li><li>Klik Buat Surat + Preview, cek hasilnya.</li><li>Unduh PDF gabungan.</li></ol></details>
+      </div>
       <main class="main-grid-new">
         <section id="form-section" class="form-section-new">
           <!-- BOX 1: DATA PRIBADI -->
@@ -179,11 +173,7 @@
               </div>
             </div>
             <div class="input-row">
-              <label class="check-item">
-                <input type="checkbox" id="showLampiranCount" checked />
-                <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
-                <span class="check-label">Tampilkan Jumlah Lampiran di Surat</span>
-              </label>
+              
               <p style="font-size: 0.7rem; color: var(--text-light); margin-top: 8px;">
                 💡 Jika diaktifkan, jumlah lampiran akan muncul di header surat (contoh: "Lampiran : 3 Berkas")
               </p>
@@ -227,12 +217,12 @@
           </div>
 
           <!-- BOX 3: LAMPIRAN -->
-          <div class="form-box">
+          <div class="form-box" id="berkas-box">
             <div class="section-header">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
               </svg>
-              <h2>Lampiran</h2>
+              <h2>LAMPIRAN</h2>
             </div>
             <div class="input-row">
               <label>Gaya Bahasa</label>
@@ -305,26 +295,30 @@
                 </div>
               </div>
             </div>
-            <div class="toggle-container">
+            <div class="toggle-container lampiran-checks"><label class="check-item">
+                <input type="checkbox" id="showLampiranCount" checked />
+                <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
+                <span class="check-label">Tampilkan jumlah lampiran di surat</span>
+              </label>
               <label class="check-item">
                 <input type="checkbox" id="includeCV" />
                 <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
-                <span class="check-label">Sertakan CV</span>
+                <span class="check-label">CV</span>
               </label>
               <label class="check-item">
                 <input type="checkbox" id="includePasFoto" />
                 <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
-                <span class="check-label">Sertakan Pas Foto</span>
+                <span class="check-label">Pas Foto</span>
               </label>
               <label class="check-item">
                 <input type="checkbox" id="includeSKCK" />
                 <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
-                <span class="check-label">Sertakan SKCK</span>
+                <span class="check-label">SKCK</span>
               </label>
             </div>
             <div class="upload-area card-inner">
               <div class="input-row">
-                <label>Pilih Berkas Pendukung (CV, Foto, Ijazah, dll)</label>
+                <label>Berkas Pendukung (PDF) <span class="info-dot" title="PDF/gambar pendukung yang digabung setelah surat">!</span></label>
                 <input id="multiFileInp" type="file" class="file-input" accept="application/pdf,image/*" multiple
                   style="display:none;" />
                 <div id="btnAddFiles" class="fu-dropzone" role="button" tabindex="0"
@@ -342,38 +336,11 @@
                 <p style="font-size: 0.65rem; color: #10b981; margin-top: 5px; font-weight: 600;">✅ File akan tersimpan otomatis di browser (IndexedDB) hingga ratusan MB.</p>
               </div>
               <div class="input-row mt-4">
-                <label for="berkasLain">Label Berkas Lain (Pisahkan koma)</label>
-                <input id="berkasLain" type="text" placeholder="Ijazah, Transkrip" />
+                <label for="berkasLain">Berkas Lainnya (pisahkan dengan koma)</label>
+                <input id="berkasLain" type="text" placeholder="Ktp, Npwp, Ijazah, Transkrip Nilai, Paklaring, Kartu" />
               </div>
             </div>
-            <div class="card-inner mt-4" style="border-style: dashed; background: #fff;">
-              <label class="check-item" style="padding: 0;">
-                <input type="checkbox" id="compressPdf" />
-                <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
-                <span class="check-label" style="font-weight: 700; color: var(--primary);">Kompres File PDF</span>
-              </label>
-              <div id="compressionOptions"
-                style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                  <div class="input-row" style="margin-bottom: 0;">
-                    <label style="font-size: 0.75rem;">DPI</label>
-                    <input type="number" id="compDpi" value="150" min="50" max="300"
-                      style="padding: 5px; font-size: 0.85rem;" />
-                  </div>
-                  <div class="input-row" style="margin-bottom: 0;">
-                    <label style="font-size: 0.75rem;">Kualitas (%)</label>
-                    <input type="number" id="compQuality" value="75" min="10" max="100"
-                      style="padding: 5px; font-size: 0.85rem;" />
-                  </div>
-                </div>
-                <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 8px;">💡 Rekomendasi: DPI 150 &
-                  Kualitas 75% untuk hasil seimbang.</p>
-                <p style="font-size: 0.65rem; color: var(--text-light); margin-top: 8px;">💡 Kompres PDF hanya berlaku
-                  hanya untuk jenis file ukuran gambar.</p>
-              </div>
             </div>
-          </div>
-
           <!-- BOX 4: NAMA FILE & ACTIONS -->
           <div class="form-box">
             <div class="section-header">
@@ -420,38 +387,53 @@
               </div>
             </div>
           </div>
-
-          <!-- BOX 5: ACTIONS -->
-          <div class="form-box form-actions-box">
-            <div class="form-footer">
-              <button type="button" class="btn-ghost" id="btnPreview">Preview</button>
-              <button type="submit" form="formLamaran" class="btn-primary">Download PDF</button>
-            </div>
-          </div>
-        </section>
+</section>
 
         <!-- PREVIEW SECTION -->
         <section id="preview-section" class="preview-section-new">
           <div class="preview-box">
             <div class="preview-header">
-              <h3>Draf Surat Resmi</h3>
-              <span class="badge-status" id="badgeStatus">Siap</span>
+              <h3>Preview &amp; Berkas — Preview Hasil</h3>
+              <span class="badge-status" id="badgeStatus">Siap Unduh</span>
             </div>
             <div class="preview-content" id="previewArea"></div>
           </div>
-        </section>
+
+          <div class="form-box organizer-box" id="organizerBox">
+            <h3>Berkas — per Halaman</h3>
+            <details class="cara-pakai-dd"><summary><span class="cp-title">▸ Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev">⌄</span></summary><ol><li>Geser slider / seret thumbnail untuk atur urutan halaman.</li><li>Putar atau hapus per halaman.</li><li>Klik Gabung Jadi 1 PDF untuk mengunduh.</li></ol></details>
+            <p class="org-hint">Geser slider / seret thumbnail untuk atur urutan halaman. Putar atau hapus per halaman.</p>
+            <div class="org-slider-wrap">
+              <button type="button" class="org-nav" id="orgPrev" aria-label="Geser slider ke kiri">‹</button>
+              <div class="org-slider" id="orgSlider"></div>
+              <button type="button" class="org-nav org-nav-next" id="orgNext" aria-label="Geser slider ke kanan">›</button>
+            </div>
+            <div class="org-actions">
+              <button type="button" class="btn-ghost" id="orgAdd">+ Tambah Berkas</button>
+              <button type="submit" form="formLamaran" class="btn-primary">Gabung Jadi 1 PDF</button>
+            </div>
+          </div>
+          <!-- BOX 5: ACTIONS -->
+          <div class="form-box form-actions-box unduh-box">
+            <h3 class="unduh-title">Unduh Hasil</h3><p class="unduh-sub">Surat dan berkas lampiran digabung jadi 1 file PDF.</p><div class="form-footer">
+              <button type="button" class="btn-ghost" id="btnPreview">Buat Surat + Preview</button>
+              <button type="submit" form="formLamaran" class="btn-primary">Unduh PDF Gabungan</button>
+            </div>
+          </div>
+                </section>
       </main>
     </div>
 
     <!-- View 2: Isi Email -->
     <div id="view-email" class="view-wrapper">
       <div class="email-view-container">
+        
+
         <div class="email-section">
           <div class="section-header" style="justify-content: space-between;">
             <div>
-              <h2>Isi Lamaran Email</h2>
-              <p style="font-size: 0.85rem; color: var(--text-light); font-weight: 400;">Salin teks ini untuk isi email
-                lamaran Anda</p>
+              <h2>Isi Email Lamaran</h2><details class="cara-pakai-dd"><summary><span class="cp-title">▸ Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev">⌄</span></summary><ol><li>Unduh PDF gabungan.</li><li>Buka email kamu, buat email baru ke HR.</li><li>Tempel subjek & isi dari halaman ini.</li><li>Lampirkan PDF, kirim dari email kamu sendiri.</li></ol></details>
+              
               <p style="font-size: 0.75rem; color: #f59e0b; font-weight: 500; margin-top: 4px;">💡 Tip: Gunakan "Salin
                 Teks" untuk menjaga agar format tabel tetap rapi di Outlook/Gmail.</p>
             </div>
@@ -567,19 +549,21 @@
                 </svg>
                 Salin Teks
               </button>
-              <button type="button" class="btn-primary" id="btnSendEmail">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-                Kirim Email
-              </button>
+              <button type="button" class="btn-primary" id="btnCopySubject">Salin Subjek</button><button type="button" class="btn-ghost" id="btnCopyBoth">Salin Subjek + Isi</button>
             </div>
           </div>
         </div>
+        <aside class="email-side">
+          <div class="form-box side-card"><h3>File Lampiran</h3><p class="side-note">PDF gabungan yang dilampirkan ke email kamu.</p>
+          <button type="submit" form="formLamaran" class="btn-primary" style="width:100%;">Unduh PDF Gabungan</button></div>
+          <div class="form-box side-card"><h3>Pengiriman dari Email Kamu</h3><ul class="kirim-list">
+          <li>Tempel subjek dan isi di atas ke email baru.</li><li>Lampirkan PDF gabungan hasil unduhan.</li>
+          <li>Kirim ke alamat HR perusahaan tujuan.</li><li>Pengiriman tetap dari akun kamu sendiri.</li></ul></div>
+        </aside>
+      </div>
       </div>
     </div>
+    <!-- side cards injected by CSS grid placement -->
     <!-- View 3: Pengaturan (removed — now a slide-over panel) -->
   </div>
 
@@ -602,7 +586,7 @@
       </button>
     </div>
 
-    <div class="settings-panel-body">
+    <div class="settings-panel-body"><details class="cara-pakai-dd"><summary><span class="cp-title">▸ Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev">⌄</span></summary><ol><li>Data & TTD tersimpan otomatis di browser.</li><li>Atur Kompres PDF: geser kiri file makin kecil, kanan gambar makin tajam.</li><li>Perubahan langsung dipakai saat membuat PDF.</li></ol></details>
 
       <!-- Info Card -->
       <div class="sp-card sp-card-info">
@@ -613,6 +597,21 @@
         </div>
       </div>
 
+      <div class="sp-card" id="formatPdfCard">
+        <p class="sp-item-label">Format PDF</p>
+        <label class="check-item" style="padding:0;">
+          <input type="checkbox" id="compressPdf" checked />
+          <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
+          <span class="check-label" style="font-weight:700;">Kompres PDF</span>
+        </label>
+        <div id="compressionOptions">
+          <p class="sp-item-desc" style="margin:8px 0;">Kualitas kompres — geser kiri: file makin kecil; kanan: gambar makin tajam.</p>
+          <label class="slider-label">Resolusi render berkas: <span id="compDpiVal">110</span> DPI</label>
+          <input type="range" id="compDpi" class="kompres-slider" value="110" min="50" max="300" step="10" />
+          <label class="slider-label">Kualitas JPEG berkas: <span id="compQualityVal">65</span>%</label>
+          <input type="range" id="compQuality" class="kompres-slider" value="65" min="10" max="100" step="5" />
+        </div>
+      </div>
       <!-- Mode Malam -->
       <div class="sp-card">
         <div class="settings-toggle-row">
@@ -668,76 +667,6 @@
         </button>
       </div>
 
-    </div>
-  </div>
-
-  <!-- Info Popup -->
-  <div id="infoPopup" class="info-popup">
-    <div class="info-popup-content">
-      <div class="info-popup-header">
-        <h3>📖 Petunjuk Penggunaan</h3>
-        <button class="info-close-btn" id="infoCloseBtn" aria-label="Tutup">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      
-      <div class="info-popup-body">
-        <div class="info-section">
-          <h4>🚀 Cara Menggunakan LamarSaya</h4>
-          <ol>
-            <li>
-              <strong>Isi Data Pribadi</strong>
-              <p>Masukkan informasi lengkap Anda seperti nama, tempat/tanggal lahir, pendidikan, alamat, email, dan nomor telepon.</p>
-            </li>
-            <li>
-              <strong>Detail Perusahaan & Tanda Tangan</strong>
-              <p>Isi nama perusahaan yang dilamar, posisi yang diinginkan, dan buat tanda tangan digital dengan menggambar atau upload foto tanda tangan.</p>
-            </li>
-            <li>
-              <strong>Pilih Lampiran</strong>
-              <p>Centang berkas yang ingin dilampirkan (CV, Pas Foto, SKCK) dan tambahkan file pendukung lainnya.</p>
-            </li>
-            <li>
-              <strong>Preview & Download</strong>
-              <p>Klik tombol "Preview" untuk melihat hasil surat, lalu klik "Download PDF" untuk menyimpan.</p>
-            </li>
-          </ol>
-        </div>
-
-        <div class="info-section">
-          <h4>✨ Fitur Unggulan</h4>
-          <ul>
-            <li><strong>💾 Auto-Save:</strong> Data Anda tersimpan otomatis di browser (termasuk tanda tangan dan file lampiran).</li>
-            <li><strong>📄 Template Email:</strong> Buka tab "Isi Email" untuk mendapatkan template email lamaran yang siap pakai.</li>
-            <li><strong>🗜️ Kompres PDF:</strong> Kurangi ukuran file PDF dengan fitur kompresi di bagian Lampiran.</li>
-            <li><strong>📱 PWA Ready:</strong> Install aplikasi ini di perangkat Anda untuk akses offline.</li>
-            <li><strong>🎨 Kustomisasi:</strong> Pilih gaya bahasa surat dan format nama file sesuai kebutuhan.</li>
-          </ul>
-        </div>
-
-        <div class="info-section">
-          <h4>💡 Tips & Trik</h4>
-          <ul>
-            <li>Gunakan foto tanda tangan dengan latar belakang transparan (PNG) untuk hasil terbaik.</li>
-            <li>Buat file berkas menjadi 1 terlebih dahulu, setelah itu tinggal memasukkan daftar berkas apa saja yang sudah di jadikan 1</li>
-            <li>Urutan file yang diupload akan mempengaruhi urutan tampilan di PDF.</li>
-            <li>Aktifkan fitur "Dialog Simpan" di Pengaturan untuk memilih lokasi penyimpanan file.</li>
-            <li>Data form dan file tersimpan di browser, tidak ada yang dikirim ke server.</li>
-          </ul>
-        </div>
-
-        <div class="info-section">
-          <h4>❓ Bantuan</h4>
-          <p>Jika mengalami masalah:</p>
-          <ul>
-            <li>Refresh halaman jika ada error</li>
-            <li>Hapus data tersimpan di menu Pengaturan jika ingin mulai dari awal</li>
-          </ul>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1032,6 +961,27 @@
     })();
   </script>
   <script type="module" src="riwayat.js"></script>
+  <script>
+    // Salin subjek email
+    var btnSubjek = document.getElementById('btnCopySubject');
+    if (btnSubjek) btnSubjek.addEventListener('click', function () {
+      var s = document.getElementById('emailSubjectPreview');
+      var teks = s ? s.textContent.trim() : '';
+      if (navigator.clipboard && teks) navigator.clipboard.writeText(teks).then(function () {
+        var lama = btnSubjek.textContent; btnSubjek.textContent = 'Tersalin!';
+        setTimeout(function () { btnSubjek.textContent = lama; }, 2000);
+      });
+    });
+    var btnBoth=document.getElementById('btnCopyBoth');
+    if(btnBoth)btnBoth.addEventListener('click',function(){
+      var s=document.getElementById('emailSubjectPreview');
+      var b=document.getElementById('emailPreviewBox');
+      var teks=(s?s.textContent.trim():'')+'\n\n'+(b?b.innerText.trim():'');
+      if(navigator.clipboard)navigator.clipboard.writeText(teks).then(function(){
+        var lama=btnBoth.textContent;btnBoth.textContent='Tersalin!';
+        setTimeout(function(){btnBoth.textContent=lama;},2000);});
+    });
+  </script>
 </body>
 
 </html>

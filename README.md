@@ -177,3 +177,19 @@ Aplikasi ini dibuat untuk memudahkan pencari kerja dalam membuat surat lamaran p
 ---
 
 **Dibuat dengan ❤️ untuk membantu pencari kerja Indonesia**
+
+---
+
+## 📸 Screenshot
+
+### Desktop
+![Buat Surat](screenshots/lamarsaya-buat-surat.png)
+![Preview & Berkas](screenshots/lamarsaya-preview-berkas.png)
+![Isi Email](screenshots/lamarsaya-isi-email.png)
+![Pengaturan](screenshots/lamarsaya-pengaturan.png)
+
+### Mobile
+![Mobile Buat Surat](screenshots/lamarsaya-mobile-buat-surat.png)
+![Mobile Preview & Berkas](screenshots/lamarsaya-mobile-preview-berkas.png)
+![Mobile Isi Email](screenshots/lamarsaya-mobile-isi-email.png)
+![Mobile Pengaturan](screenshots/lamarsaya-mobile-pengaturan.png)
