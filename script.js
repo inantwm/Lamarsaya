@@ -805,6 +805,13 @@
   function renderOrganizer() {
     const slider = document.getElementById("orgSlider");
     if (!slider) return;
+    // Panah slider hanya bila ada halaman berkas (selain Surat);
+    // tanpa berkas panah absolute-nya jatuh menimpa tombol Preview/Download.
+    const hasBerkas = pageState.some(pg => pg.kind === "file");
+    ["orgPrev","orgNext"].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.hidden = !hasBerkas;
+    });
     slider.innerHTML = "";
     pageState.forEach((pg, i) => {
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;

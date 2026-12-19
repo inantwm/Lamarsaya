@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="shortcut icon" href="icon-192.png" />
 
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Apply dark mode early to prevent flash of light theme -->
@@ -318,7 +318,7 @@
             </div>
             <div class="upload-area card-inner">
               <div class="input-row">
-                <label>Berkas Pendukung (PDF) <span class="info-dot" title="PDF/gambar pendukung yang digabung setelah surat">!</span></label>
+                <label>Berkas Pendukung (PDF)</label>
                 <input id="multiFileInp" type="file" class="file-input" accept="application/pdf,image/*" multiple
                   style="display:none;" />
                 <div id="btnAddFiles" class="fu-dropzone" role="button" tabindex="0"
@@ -404,9 +404,9 @@
             <details class="cara-pakai-dd"><summary><span class="cp-title">Cara Pakai</span><span class="cp-hint">Klik untuk lihat langkah-langkahnya</span><span class="cp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><ol><li>Geser slider / seret thumbnail untuk atur urutan halaman.</li><li>Putar atau hapus per halaman.</li><li>Klik Download PDF di bawah untuk menyimpan.</li></ol></details>
             <p class="org-hint">Geser slider / seret thumbnail untuk atur urutan halaman. Putar atau hapus per halaman.</p>
             <div class="org-slider-wrap">
-              <button type="button" class="org-nav" id="orgPrev" aria-label="Geser slider ke kiri">‹</button>
+              <button type="button" class="org-nav" id="orgPrev" hidden aria-label="Geser slider ke kiri">‹</button>
               <div class="org-slider" id="orgSlider"></div>
-              <button type="button" class="org-nav org-nav-next" id="orgNext" aria-label="Geser slider ke kanan">›</button>
+              <button type="button" class="org-nav org-nav-next" id="orgNext" hidden aria-label="Geser slider ke kanan">›</button>
             </div>
           </div>
           <!-- BOX 5: ACTIONS -->
@@ -681,7 +681,7 @@
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
   
   <!-- Hermes Agent API - Simple Version -->
   <script src="hermes-simple.js?v=4"></script>
