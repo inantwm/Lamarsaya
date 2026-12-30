@@ -1384,7 +1384,7 @@
           return;
         }
       } else {
-        saveAs(blob, fileName);
+        if (!(window.lsIosSave && window.lsIosSave(blob, fileName))) saveAs(blob, fileName);
       }
 
       badgeStatus.textContent = "Selesai";

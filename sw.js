@@ -3,7 +3,7 @@
 // Handles caching & offline support
 // =====================================================
 
-const CACHE_NAME = 'lamarsaya-v13';
+const CACHE_NAME = 'lamarsaya-v14';
 const OFFLINE_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -11,6 +11,15 @@ const PRECACHE_ASSETS = [
   './index.html',
   './style.css',
   './script.js',
+  './style.css?v=13',
+  './script.js?v=14',
+  './ios-pwa.js?v=1',
+  './hermes-simple.js?v=4',
+  './riwayat.js?v=10',
+  './logo.png',
+  './apple-touch-icon.png',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
