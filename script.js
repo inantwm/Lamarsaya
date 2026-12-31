@@ -830,6 +830,7 @@
       if (slider.classList.contains("collapsed")) slider.scrollIntoView({ block: "nearest" });
     };
     label();
+    scheduleSize();
     slider.innerHTML = "";
     pageState.forEach((pg, i) => {
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;
@@ -1269,7 +1270,9 @@
   // 5. Download Logic
   form.onsubmit = async (e) => {
     e.preventDefault();
-    badgeStatus.textContent = "Proses...";
+    const estimate = e.estimate === true; // hanya hitung ukuran, tidak diunduh
+    const status = t => { if (!estimate) badgeStatus.textContent = t; };
+    status("Proses...");
     const isCompress = document.getElementById("compressPdf").checked;
 
     const dpi = parseInt(document.getElementById("compDpi").value) || 110;
@@ -1350,7 +1353,7 @@
       let sigData = getSignatureData();
       if (sigData !== "data:,") {
         if (isCompress) {
-          badgeStatus.textContent = "Kompres TTD...";
+          status("Kompres TTD...");
           sigData = await compressImage(sigData, imgQuality, 400);
           doc.addImage(sigData, "JPEG", 155, y + 2, 35, 15);
         } else {
@@ -1386,7 +1389,7 @@
         } else if (["jpg", "jpeg", "png"].includes(ext)) {
           let imgBytes = await file.arrayBuffer();
           if (isCompress) {
-            badgeStatus.textContent = `Kompres ${file.name}...`;
+            status(`Kompres ${file.name}...`);
             const compressedDataUrl = await compressImage(file, imgQuality, imgMaxWidth);
             if (compressedDataUrl) {
               const base64 = compressedDataUrl.split(',')[1];
@@ -1405,6 +1408,7 @@
 
       const finalBytes = await master.save({ useObjectStreams: true });
       const blob = new Blob([finalBytes], { type: "application/pdf" });
+      if (estimate) return blob.size;
       const fileName = getFilename();
       window.__lsrPdf = { blob, fileName, at: Date.now() }; // [LSR-GMAIL] PDF terakhir — dibaca riwayat.js untuk lampiran kirim via Gmail
 
@@ -1437,10 +1441,29 @@
       badgeStatus.textContent = "Selesai";
     } catch (err) {
       console.error(err);
+      if (estimate) return null;
       alert("Terjadi kesalahan saat membuat PDF. Pastikan koneksi stabil.");
       badgeStatus.textContent = "Gagal";
     }
   };
+
+  // ── Perkiraan ukuran PDF ───────────────
+  let sizeTimer, sizeRun = 0;
+  function scheduleSize() {
+    clearTimeout(sizeTimer);
+    const run = ++sizeRun;
+    const show = t => document.querySelectorAll(".pdf-size").forEach(el => el.textContent = t);
+    show("Menghitung ukuran PDF…");
+    sizeTimer = setTimeout(async () => {
+      const bytes = await form.onsubmit({ preventDefault() {}, estimate: true });
+      if (run !== sizeRun) return; // ada perubahan baru, hasil ini sudah usang
+      show(bytes ? "Perkiraan ukuran PDF: " + (bytes < 1048576
+        ? Math.ceil(bytes / 1024) + " KB"
+        : (bytes / 1048576).toFixed(2).replace(".", ",") + " MB") : "Ukuran PDF belum bisa dihitung");
+    }, 900);
+  }
+  document.addEventListener("input", scheduleSize);
+  document.addEventListener("change", scheduleSize);
 
   // ── Email Template Logic ────────────────────────
 

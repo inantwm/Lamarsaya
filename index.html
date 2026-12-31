@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="shortcut icon" href="icon-192.png" />
 
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Apply dark mode early to prevent flash of light theme -->
@@ -411,6 +411,7 @@
           </div>
           <!-- BOX 5: ACTIONS -->
           <div class="form-box form-actions-box unduh-box">
+            <p class="pdf-size" aria-live="polite"></p>
             <div class="form-footer">
               <button type="button" class="btn-ghost" id="btnPreview">Preview</button>
               <button type="submit" form="formLamaran" class="btn-primary">Download PDF</button>
@@ -593,6 +594,7 @@
           <div class="check-box"><div class="check-box-bg"></div><div class="check-box-dot"></div></div>
           <span class="check-label" style="font-weight:700;">Kompres PDF</span>
         </label>
+        <p class="pdf-size" aria-live="polite"></p>
         <div id="compressionOptions">
           <p class="sp-item-desc" style="margin:8px 0;">Kualitas kompres — geser kiri: file makin kecil; kanan: gambar makin tajam.</p>
           <label class="slider-label">Resolusi render berkas: <span id="compDpiVal">110</span> DPI</label>
@@ -682,7 +684,7 @@
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="ios-pwa.js?v=1"></script>
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
   
   <!-- Hermes Agent API - Simple Version -->
   <script src="hermes-simple.js?v=4"></script>

@@ -1789,3 +1789,15 @@ html.dark .org-slider .org-card{border-color:#334155}
 html.dark .org-more:not([hidden]){background:#1e293b;border-color:#334155;color:#93c5fd}
 }
 @media(max-width:760px){.org-tools [data-a="left"] svg,.org-tools [data-a="right"] svg{transform:rotate(90deg)}}
+
+.pdf-size{font-size:.82rem;font-weight:700;color:#1d4ed8;margin:8px 0}
+.pdf-size:empty{display:none}
+html.dark .pdf-size{color:#93c5fd}
+/* Banner cookie ringkas */
+.cookie-banner{max-width:320px;padding:.75rem;gap:.5rem}
+.cookie-icon,.cookie-text h3{display:none}
+.cookie-text p{font-size:.75rem;line-height:1.4;margin:0}
+.btn-cookie-primary,.btn-cookie-ghost{padding:6px;font-size:.78rem}
+.cookie-actions{grid-template-columns:1fr 1fr auto;padding-right:86px}
+.cookie-footer{position:absolute;right:.75rem;bottom:.75rem;border:0;padding:6px 0}
+@media(max-width:480px){.cookie-banner{left:8px;right:8px;bottom:8px;max-width:none}}
