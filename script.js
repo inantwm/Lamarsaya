@@ -817,15 +817,45 @@
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;
       card.innerHTML = `<div class="org-thumb">
           <img class="org-img" alt="" style="display:none">
-          <span class="org-placeholder"><b>${pg.label.slice(0,14).toUpperCase()}</b>
+          <span class="org-placeholder"><b></b>
           <span class="org-lines"><i></i><i></i><i></i><i></i><i></i></span></span>
-          <span class="org-handle">⠿</span>
+          <span class="org-handle" title="Seret untuk memindah">⠿</span>
           <span class="org-num">${i+1}</span></div>
-        <div class="org-label">Halaman ${i+1} — ${pg.label}</div>
-        <div class="org-row"><button type="button" data-a="rot">Putar</button>
-        <button type="button" data-a="del" class="org-del">Hapus</button></div>
-        <div class="org-row" style="margin-top:5px"><button type="button" data-a="left" class="org-move" aria-label="Geser halaman ke kiri">◀</button>
-        <button type="button" data-a="right" class="org-move" aria-label="Geser halaman ke kanan">▶</button></div>`;
+        <div class="org-label"></div>
+        <div class="org-sub"></div>
+        <div class="org-tools"><button type="button" data-a="left" class="" title="Pindah ke sebelumnya" aria-label="Pindah ke sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" data-a="rot" class="" title="Putar" aria-label="Putar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button><button type="button" data-a="del" class="org-del" title="Hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" data-a="right" class="" title="Pindah ke berikutnya" aria-label="Pindah ke berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>`;
+      card.dataset.i = i;
+      card.querySelector(".org-placeholder b").textContent = pg.label.slice(0,14).toUpperCase();
+      const nameEl = card.querySelector(".org-label");
+      nameEl.textContent = nameEl.title = pg.label;
+      const total = pageState.filter(x => x.kind === pg.kind && x.fileIdx === pg.fileIdx).length;
+      card.querySelector(".org-sub").textContent =
+        pg.kind !== "file" ? "Surat lamaran" : total > 1 ? `Halaman ${pg.pageIdx + 1} dari berkas` : "Lampiran";
+      card.querySelector('[data-a="left"]').disabled = i === 0;
+      card.querySelector('[data-a="right"]').disabled = i === pageState.length - 1;
+      // Seret lewat pegangan: jalan untuk sentuhan (HP) maupun mouse
+      const handle = card.querySelector(".org-handle");
+      handle.onclick = e => e.stopPropagation();
+      handle.onpointerdown = e => {
+        e.preventDefault(); handle.setPointerCapture(e.pointerId);
+        card.classList.add("dragging");
+        let over = null;
+        const clear = () => over && over.classList.remove("drop-target");
+        handle.onpointermove = ev => {
+          clear();
+          over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".org-card");
+          if (over && over !== card) over.classList.add("drop-target");
+        };
+        const end = ev => {
+          handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+          clear(); card.classList.remove("dragging");
+          if (ev.type === "pointerup" && over && over !== card) {
+            const [moved] = pageState.splice(i, 1);
+            pageState.splice(+over.dataset.i, 0, moved); renderOrganizer();
+          }
+        };
+        handle.onpointerup = handle.onpointercancel = end;
+      };
       card.querySelectorAll("button").forEach(b => b.onclick = () => {
         const a = b.dataset.a;
         if (a === "rot") pg.rot = (pg.rot + 90) % 360;
@@ -852,7 +882,7 @@
   async function fillOrgThumb(pg, card) {
     const thumb = card.querySelector(".org-thumb");
     // Surat = A4 potret; halaman berkas mengikuti rasio aslinya (di-set setelah render)
-    if (pg.kind !== "file") { thumb.style.aspectRatio = "210 / 297"; return; }
+    if (pg.kind !== "file") { return; }
     const file = selectedFiles[pg.fileIdx]; if (!file) return;
     const img = card.querySelector(".org-img"); const ph = card.querySelector(".org-placeholder");
     const key = [file.name, file.size, file.lastModified || 0, pg.pageIdx, pg.rot].join("|");
@@ -891,7 +921,6 @@
         orgThumbCache.set(key, entry);
       }
       if (!card.isConnected) return;
-      thumb.style.aspectRatio = entry.ratio;
       img.src = entry.url; img.style.display = "block"; if (ph) ph.style.display = "none";
     } catch (e) { console.warn("[organizer] thumbnail gagal:", e); }
   }

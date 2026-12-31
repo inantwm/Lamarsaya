@@ -1743,3 +1743,27 @@ select:not([style*="display:none"]){-webkit-appearance:none;appearance:none;padd
 .org-lb-loading{color:#e2e8f0;padding:40px 0}
 
 .org-nav[hidden]{display:none!important}
+
+/* Berkas per halaman: grid seragam */
+.org-nav{display:none!important}
+.org-slider{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;overflow:visible;padding:10px 0}
+.org-card,.org-card:last-child{width:auto;min-width:0;flex:none;transition:opacity .15s}
+.org-card.dragging{opacity:.45}
+.org-card.drop-target .org-thumb{outline:3px solid #2563eb;outline-offset:2px}
+.org-img{box-sizing:border-box;padding:6px}
+.org-handle{touch-action:none;cursor:grab;padding:6px 9px;font-size:.85rem}
+.org-label{margin:8px 0 0;font-size:.82rem}
+.org-sub{font-size:.72rem;color:#64748b;margin-bottom:6px}
+.org-tools{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #dbe5f3;border-radius:10px;overflow:hidden}
+.org-tools button{height:38px;border:0;background:transparent;color:#1d4ed8;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.org-tools button+button{border-left:1px solid #dbe5f3}
+.org-tools button:hover:not(:disabled){background:#eff6ff}
+.org-tools button:disabled{opacity:.3;cursor:default}
+.org-tools button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.org-tools .org-del{color:#dc2626}
+.org-tools svg{width:17px;height:17px}
+html.dark .org-tools,html.dark .org-tools button+button{border-color:#334155}
+html.dark .org-tools button{color:#93c5fd}
+html.dark .org-tools .org-del{color:#f87171}
+html.dark .org-tools button:hover:not(:disabled){background:#1e293b}
+@media(max-width:760px){.org-slider{grid-template-columns:repeat(2,minmax(0,1fr))}}
