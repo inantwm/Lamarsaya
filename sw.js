@@ -3,7 +3,7 @@
 // Handles caching & offline support
 // =====================================================
 
-const CACHE_NAME = 'lamarsaya-v15';
+const CACHE_NAME = 'lamarsaya-v16';
 const OFFLINE_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -11,8 +11,8 @@ const PRECACHE_ASSETS = [
   './index.html',
   './style.css',
   './script.js',
-  './style.css?v=14',
-  './script.js?v=15',
+  './style.css?v=15',
+  './script.js?v=16',
   './ios-pwa.js?v=1',
   './hermes-simple.js?v=4',
   './riwayat.js?v=10',

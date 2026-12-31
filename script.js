@@ -812,6 +812,24 @@
       const b = document.getElementById(id);
       if (b) b.hidden = !hasBerkas;
     });
+    // HP: tampilkan 4 halaman dulu, sisanya dibuka lewat tombol
+    let more = document.getElementById("orgMore");
+    if (!more) {
+      more = document.createElement("button");
+      more.type = "button"; more.id = "orgMore"; more.className = "org-more";
+      slider.classList.add("collapsed"); slider.parentElement.after(more);
+    }
+    const label = () => {
+      const shut = slider.classList.contains("collapsed");
+      more.textContent = shut ? `Tampilkan semua (${pageState.length} halaman) ▾` : "Ringkas ▴";
+      more.setAttribute("aria-expanded", String(!shut));
+    };
+    more.hidden = pageState.length <= 4;
+    more.onclick = () => {
+      slider.classList.toggle("collapsed"); label();
+      if (slider.classList.contains("collapsed")) slider.scrollIntoView({ block: "nearest" });
+    };
+    label();
     slider.innerHTML = "";
     pageState.forEach((pg, i) => {
       const card = document.createElement("div"); card.className = "org-card"; card.draggable = true;

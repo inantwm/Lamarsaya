@@ -1767,3 +1767,25 @@ html.dark .org-tools button{color:#93c5fd}
 html.dark .org-tools .org-del{color:#f87171}
 html.dark .org-tools button:hover:not(:disabled){background:#1e293b}
 @media(max-width:760px){.org-slider{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.org-more{display:none}
+@media(max-width:760px){
+.org-slider{grid-template-columns:minmax(0,1fr);gap:8px}
+.org-slider .org-card{display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;text-align:left;border:1px solid #dbe5f3;border-radius:12px;padding:8px}
+.org-slider .org-thumb{grid-row:1/4;align-self:center;border-radius:6px}
+.org-slider .org-img{padding:2px}
+.org-slider .org-placeholder{padding:14px 5px}
+.org-slider .org-placeholder b{font-size:.5rem}
+.org-slider .org-lines{margin-top:6px;gap:4px}
+.org-slider .org-lines i{height:3px}
+.org-slider .org-handle{left:2px;top:2px;padding:5px 7px}
+.org-slider .org-num{right:2px;bottom:2px;padding:0 5px}
+.org-slider .org-label{margin:0}
+.org-slider .org-tools{align-self:end}
+.org-slider .org-tools button{height:34px}
+.org-slider.collapsed .org-card:nth-child(n+5){display:none}
+.org-more:not([hidden]){display:block;width:100%;margin:4px 0 8px;padding:10px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer}
+html.dark .org-slider .org-card{border-color:#334155}
+html.dark .org-more:not([hidden]){background:#1e293b;border-color:#334155;color:#93c5fd}
+}
+@media(max-width:760px){.org-tools [data-a="left"] svg,.org-tools [data-a="right"] svg{transform:rotate(90deg)}}
