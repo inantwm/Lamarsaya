@@ -2089,3 +2089,12 @@ ${d.nama}`;
   console.log("  LamarSayaDebug.resetDB() - Reset database");
   console.log("  LamarSayaDebug.getSelectedFiles() - Check files in memory");
 })();
+
+// Dropdown tiap bagian form (Data Pribadi, Detail Perusahaan, dst):
+// klik judul bagian untuk buka-tutup. Bagian pertama terbuka, sisanya tertutup.
+document.querySelectorAll('#form-section .form-box').forEach(function (box, i) {
+  var header = box.querySelector(':scope > .section-header');
+  if (!header) return;
+  if (i > 0) box.classList.add('dd-tertutup');
+  header.addEventListener('click', function () { box.classList.toggle('dd-tertutup'); });
+});

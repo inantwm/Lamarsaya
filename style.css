@@ -1801,3 +1801,13 @@ html.dark .pdf-size{color:#93c5fd}
 .cookie-actions{grid-template-columns:1fr 1fr auto;padding-right:86px}
 .cookie-footer{position:absolute;right:.75rem;bottom:.75rem;border:0;padding:6px 0}
 @media(max-width:480px){.cookie-banner{left:8px;right:8px;bottom:8px;max-width:none}}
+
+/* Dropdown tiap bagian form: hanya tambah buka-tutup, tampilan lain tetap */
+.form-box > .section-header { cursor: pointer; }
+.form-box > .section-header::after {
+  content: ""; margin-left: auto; width: 10px; height: 10px; flex: none;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg); transition: transform .2s ease;
+}
+.form-box.dd-tertutup > .section-header::after { transform: rotate(-45deg); }
+.form-box.dd-tertutup > :not(.section-header) { display: none !important; }
