@@ -2098,3 +2098,18 @@ document.querySelectorAll('#form-section .form-box').forEach(function (box, i) {
   if (i > 0) box.classList.add('dd-tertutup');
   header.addEventListener('click', function () { box.classList.toggle('dd-tertutup'); });
 });
+
+// Dropdown Preview & Berkas per Halaman, sama seperti bagian form.
+(function () {
+  var preview = document.querySelector('.preview-box');
+  if (preview) preview.querySelector('.preview-header').addEventListener('click', function () {
+    preview.classList.toggle('dd-tertutup');
+  });
+  var berkas = document.getElementById('organizerBox');
+  if (berkas) {
+    berkas.classList.add('dd-tertutup');
+    berkas.querySelector(':scope > h3').addEventListener('click', function () {
+      berkas.classList.toggle('dd-tertutup');
+    });
+  }
+})();

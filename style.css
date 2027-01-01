@@ -1811,3 +1811,23 @@ html.dark .pdf-size{color:#93c5fd}
 }
 .form-box.dd-tertutup > .section-header::after { transform: rotate(-45deg); }
 .form-box.dd-tertutup > :not(.section-header) { display: none !important; }
+
+/* Judul bagian hitam + dropdown Preview & Berkas */
+.section-header h2, .preview-header h3, .organizer-box > h3 {
+  background: none; -webkit-background-clip: initial; background-clip: initial;
+  -webkit-text-fill-color: #111827; color: #111827;
+}
+html.dark .section-header h2, html.dark .preview-header h3, html.dark .organizer-box > h3 {
+  -webkit-text-fill-color: #f8fafc; color: #f8fafc;
+}
+.preview-header, .organizer-box > h3 { cursor: pointer; }
+.preview-header::after, .organizer-box > h3::after {
+  content: ""; margin-left: auto; width: 10px; height: 10px; flex: none;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg); transition: transform .2s ease;
+}
+.organizer-box > h3 { display: flex; align-items: center; }
+.preview-box.dd-tertutup .preview-header::after,
+.organizer-box.dd-tertutup > h3::after { transform: rotate(-45deg); }
+.preview-box.dd-tertutup .preview-content { display: none !important; }
+.organizer-box.dd-tertutup > :not(h3) { display: none !important; }
