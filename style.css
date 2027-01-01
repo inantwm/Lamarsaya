@@ -1810,7 +1810,7 @@ html.dark .pdf-size{color:#93c5fd}
   transform: rotate(45deg); transition: transform .2s ease;
 }
 .form-box.dd-tertutup > .section-header::after { transform: rotate(-45deg); }
-.form-box.dd-tertutup > :not(.section-header) { display: none !important; }
+.form-box.dd-tertutup > :not(.section-header):not(h3) { display: none !important; }
 
 /* Judul bagian hitam + dropdown Preview & Berkas */
 .section-header h2, .preview-header h3, .organizer-box > h3 {
